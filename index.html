@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FearlessNash — Intertemporal Bo5 Fearless Draft Game-Theory War Room</title>
+  <meta name="description" content="Cloud9 x JetBrains Sky's The Limit 2026 Category 2 (LoL): Intertemporal Best-of-5 Fearless Draft solver combining Bradley-Terry synergy/counter win probability, Shannon Entropy champion-pool cliff detection, and 2-ply Alpha-Beta Expectimax." />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">FN</div>
+        <div>
+          <h1>FearlessNash</h1>
+          <p class="subtitle">Intertemporal Bo5 Fearless Draft War Room · Cloud9 × JetBrains STL 2026 (Category 2: LoL)</p>
+        </div>
+      </div>
+      <div class="series-controls">
+        <select id="select-blue-team" aria-label="Blue Side Team"></select>
+        <span class="vs-pill">VS</span>
+        <select id="select-red-team" aria-label="Red Side Team"></select>
+        <span id="score-pill" class="score-pill">Game 1 · Bo5 (0 - 0)</span>
+        <button id="btn-auto-step" class="btn-primary" type="button">AI Optimal Step</button>
+        <button id="btn-auto-game" class="btn-secondary" type="button">Auto-Complete Draft</button>
+        <button id="btn-game4-cliff" class="btn-secondary" type="button">Load Game 4 Cliff</button>
+        <button id="btn-reset-series" class="btn-ghost" type="button">Reset Bo5</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Top Telemetry Banner: Game WP + Bo5 Series DP EV + Current Step -->
+    <section class="kpi-strip" aria-label="Win Probability and Series EV">
+      <div class="kpi-card">
+        <div class="kpi-label">Current Game Win Probability (Bradley-Terry + Synergy/Counter)</div>
+        <div class="wp-bar-wrap">
+          <div id="wp-blue-bar" class="wp-blue" style="width:52%">52.0%</div>
+          <div id="wp-red-bar" class="wp-red" style="width:48%">48.0%</div>
+        </div>
+        <div id="wp-breakdown" class="kpi-sub"></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Exact Bo5 Series Win Probability (Backward DP + Fearless Pool Entropy)</div>
+        <div class="wp-bar-wrap">
+          <div id="series-blue-bar" class="wp-blue series" style="width:52%">52.0%</div>
+          <div id="series-red-bar" class="wp-red series" style="width:48%">48.0%</div>
+        </div>
+        <div id="series-breakdown" class="kpi-sub"></div>
+      </div>
+      <div class="kpi-card step-card">
+        <div class="kpi-label">Active Draft Turn</div>
+        <div id="turn-banner" class="turn-banner">Step 1/20 · BLUE BAN</div>
+        <div id="fearless-count" class="kpi-sub">Fearless Locked Pool: 0 champions</div>
+      </div>
+    </section>
+
+    <!-- Main 3-Column Draft Room -->
+    <section class="draft-grid">
+      <!-- Blue Side -->
+      <div class="panel side-panel blue-side">
+        <div class="panel-head">
+          <h2 id="blue-title">Blue Side</h2>
+          <span class="tag tag-blue">FIRST PICK</span>
+        </div>
+        <div class="bans-row">
+          <span class="row-label">Bans</span>
+          <div id="blue-bans" class="slot-pills"></div>
+        </div>
+        <div id="blue-picks" class="pick-list"></div>
+        <div class="entropy-section">
+          <h3>Role Pool Entropy &amp; Cliff Radar</h3>
+          <div id="blue-entropy" class="entropy-list"></div>
+        </div>
+      </div>
+
+      <!-- Center: 2-Ply Intertemporal Recommendations + Champion Picker -->
+      <div class="panel center-panel">
+        <div class="panel-head">
+          <h2>Intertemporal 2-Ply Solver Recommendations</h2>
+          <span class="tag tag-gold">Pinch + Conservation EV</span>
+        </div>
+        <div id="recommendations" class="rec-list"></div>
+
+        <div id="finish-game-bar" class="finish-bar" hidden>
+          <span>Draft Complete! Record Game Result to advance Bo5 &amp; lock all 10 picked champions into Fearless Pool:</span>
+          <div class="btn-row">
+            <button id="btn-blue-won" class="btn-primary" type="button">Blue Won Game -> Next Game</button>
+            <button id="btn-red-won" class="btn-red" type="button">Red Won Game -> Next Game</button>
+          </div>
+        </div>
+
+        <div class="picker-head">
+          <h3>Manual Draft Board (Click to Lock)</h3>
+          <div class="role-tabs" id="role-filter">
+            <button type="button" data-role="ALL" class="active">ALL</button>
+            <button type="button" data-role="TOP">TOP</button>
+            <button type="button" data-role="JGL">JGL</button>
+            <button type="button" data-role="MID">MID</button>
+            <button type="button" data-role="ADC">ADC</button>
+            <button type="button" data-role="SUP">SUP</button>
+          </div>
+        </div>
+        <div id="champ-grid" class="champ-grid"></div>
+      </div>
+
+      <!-- Red Side -->
+      <div class="panel side-panel red-side">
+        <div class="panel-head">
+          <h2 id="red-title">Red Side</h2>
+          <span class="tag tag-red">COUNTER PICK</span>
+        </div>
+        <div class="bans-row">
+          <span class="row-label">Bans</span>
+          <div id="red-bans" class="slot-pills"></div>
+        </div>
+        <div id="red-picks" class="pick-list"></div>
+        <div class="entropy-section">
+          <h3>Role Pool Entropy &amp; Cliff Radar</h3>
+          <div id="red-entropy" class="entropy-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Fearless Locked Pool + GRID Upload -->
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Cumulative Fearless Locked Champions (Permanent Across Bo5)</h2>
+          <p class="kpi-sub">Every champion played in Games 1..k is permanently removed for both teams in subsequent games — creating intertemporal pool cliffs.</p>
+        </div>
+        <span class="tag tag-blue">GRID .jsonl.zst Compatible</span>
+      </div>
+      <div id="fearless-pool" class="fearless-pool"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>FearlessNash · Open Source (MIT) · Built for Cloud9 × JetBrains Sky's The Limit Hackathon 2026 · Supports official GRID <code>stl-hackathon-2026-grid-starter</code> LoL feeds via <code>python/grid_ingestor.py</code>.</p>
+    <p>FearlessNash isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p>
+  </footer>
+</body>
+</html>
