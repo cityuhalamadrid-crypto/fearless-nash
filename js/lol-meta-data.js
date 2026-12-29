@@ -1,5 +1,5 @@
 // FearlessNash Data Module — Powered directly by the Official Cloud9 x JetBrains GRID Dataset
-// (1,697 real pro LoL games from stl-hackathon-2026-grid-starter, 100 champions, 10 pro teams).
+// (1,697 real pro LoL games from stl-hackathon-2026-grid-starter, 120 champions, 10 pro teams).
 
 import { GRID_EMPIRICAL_MODEL } from "./grid-empirical-model.js";
 
@@ -10,8 +10,10 @@ export const GRID_META = {
   totalProGames: GRID_EMPIRICAL_MODEL.totalProGames,
   trainGames: GRID_EMPIRICAL_MODEL.trainGames,
   blueSideBias: GRID_EMPIRICAL_MODEL.blueSideBias,
+  optimizerDiagnostics: GRID_EMPIRICAL_MODEL.optimizerDiagnostics,
   heldOutCalibration: GRID_EMPIRICAL_MODEL.heldOutCalibration,
 };
+export const HISTORICAL_CLOUD9_BO5 = GRID_EMPIRICAL_MODEL.historicalCloud9Bo5;
 
 /**
  * Generate the official 20-step Pro Tournament Draft sequence supporting

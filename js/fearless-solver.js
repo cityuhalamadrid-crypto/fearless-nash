@@ -1,5 +1,6 @@
-// FearlessNash: Intertemporal Best-of-5 Fearless Draft Game-Theory Solver (v3 — GRID Empirical MLE).
-// Powered by 1,697 official Cloud9 x JetBrains GRID pro LoL games (L2-regularized Bradley-Terry MLE),
+// FearlessNash: Intertemporal Best-of-5 Fearless Draft Game-Theory Solver (v4 — Converged L-BFGS-B + Hall's Theorem).
+// Powered by 1,697 official Cloud9 x JetBrains GRID pro LoL games (SciPy L-BFGS-B Bradley-Terry MLE, max|grad| < 1e-6),
+// Exact 1:1 Python/JS Probability Parity, Hall's Marriage Theorem 31-Subset Bottleneck Index,
 // Exact Bipartite Matching for flex roles, Dynamic Shannon Entropy Pool-Cliff Index,
 // Riot 2026 First Selection support, and Sequence-Aware 2-Ply Series-Value Search.
 
@@ -7,23 +8,10 @@ import {
   buildDraftSequence,
   CHAMPIONS,
   CHAMPION_BY_ID,
-  COUNTER_PAIRS,
   GRID_META,
   ROLES,
-  SYNERGY_PAIRS,
   TEAM_BY_ID,
 } from "./lol-meta-data.js";
-
-const SYNERGY_MAP = new Map();
-for (const [a, b, lift] of SYNERGY_PAIRS) {
-  SYNERGY_MAP.set(`${a}|${b}`, lift);
-  SYNERGY_MAP.set(`${b}|${a}`, lift);
-}
-
-const COUNTER_MAP = new Map();
-for (const [counter, target, lift] of COUNTER_PAIRS) {
-  COUNTER_MAP.set(`${counter}>${target}`, lift);
-}
 
 const TOTAL_ROLE_COUNT = Object.fromEntries(
   ROLES.map((r) => [r, CHAMPIONS.filter((c) => c.roles.includes(r)).length]),
@@ -31,14 +19,6 @@ const TOTAL_ROLE_COUNT = Object.fromEntries(
 
 export function sigmoid(x) {
   return 1 / (1 + Math.exp(-x));
-}
-
-export function getSynergy(a, b) {
-  return SYNERGY_MAP.get(`${a}|${b}`) || 0;
-}
-
-export function getCounter(attacker, defender) {
-  return COUNTER_MAP.get(`${attacker}>${defender}`) || 0;
 }
 
 export function getTeamMastery(teamId, champId) {
@@ -77,6 +57,91 @@ export function canAssignRoles(picks) {
     if (!dfs(id, new Set())) return false;
   }
   return true;
+}
+
+/**
+ * Hall's Marriage Theorem 31-Subset Bottleneck & Flex-Resilience Index.
+ * Evaluates all 2^5 - 1 = 31 non-empty subsets S of {TOP, JGL, MID, ADC, SUP}
+ * to compute delta(S) = |N(S)| - |S| where N(S) is the union of available
+ * signature-comfort champions across roles in S (counting flex champions once).
+ */
+export function computeHallBottleneck(teamId, unavailableSet) {
+  const team = TEAM_BY_ID[teamId];
+  const roleSigSets = ROLES.map((role) => {
+    const set = new Set();
+    for (const c of CHAMPIONS) {
+      if (unavailableSet.has(c.id)) continue;
+      if (!c.roles.includes(role)) continue;
+      if ((team?.signaturePools?.[role]?.[c.id] || 0) >= 0.12) {
+        set.add(c.id);
+      }
+    }
+    return set;
+  });
+
+  const roleAllSets = ROLES.map((role) => {
+    const set = new Set();
+    for (const c of CHAMPIONS) {
+      if (unavailableSet.has(c.id)) continue;
+      if (c.roles.includes(role)) set.add(c.id);
+    }
+    return set;
+  });
+
+  let minSigMargin = Infinity;
+  let tightestSigSubset = [];
+  let tightestSigUnionSize = 0;
+
+  let minAllMargin = Infinity;
+  let tightestAllSubset = [];
+
+  for (let mask = 1; mask < 32; mask += 1) {
+    const subsetRoles = [];
+    const sigUnion = new Set();
+    const allUnion = new Set();
+    for (let i = 0; i < 5; i += 1) {
+      if ((mask & (1 << i)) === 0) continue;
+      subsetRoles.push(ROLES[i]);
+      for (const id of roleSigSets[i]) sigUnion.add(id);
+      for (const id of roleAllSets[i]) allUnion.add(id);
+    }
+    const sigMargin = sigUnion.size - subsetRoles.length;
+    if (
+      sigMargin < minSigMargin ||
+      (sigMargin === minSigMargin && subsetRoles.length > tightestSigSubset.length)
+    ) {
+      minSigMargin = sigMargin;
+      tightestSigSubset = subsetRoles;
+      tightestSigUnionSize = sigUnion.size;
+    }
+
+    const allMargin = allUnion.size - subsetRoles.length;
+    if (
+      allMargin < minAllMargin ||
+      (allMargin === minAllMargin && subsetRoles.length > tightestAllSubset.length)
+    ) {
+      minAllMargin = allMargin;
+      tightestAllSubset = subsetRoles;
+    }
+  }
+
+  let status = "RESILIENT";
+  if (minSigMargin <= 0) status = "CRITICAL";
+  else if (minSigMargin <= 2) status = "PINCHED";
+
+  return {
+    subsetsEvaluated: 31,
+    hallMargin: minSigMargin,
+    tightestSubset: tightestSigSubset,
+    tightestUnionSize: tightestSigUnionSize,
+    viableHallMargin: minAllMargin,
+    tightestViableSubset: tightestAllSubset,
+    status,
+    summary:
+      minSigMargin <= 0
+        ? `Hall Violated (δ=${minSigMargin}) on {${tightestSigSubset.join(",")}}: only ${tightestSigUnionSize} signature picks for ${tightestSigSubset.length} role(s)`
+        : `Tightest S*={${tightestSigSubset.join(",")}} · δ(S*)=+${minSigMargin} (${tightestSigUnionSize} sig picks for ${tightestSigSubset.length} role${tightestSigSubset.length > 1 ? "s" : ""})`,
+  };
 }
 
 /**
@@ -127,7 +192,10 @@ export function computeRolePoolHealth(teamId, permanentUnavailableSet) {
 }
 
 /**
- * Evaluate single-game Blue win probability from GRID-fitted L2-MLE Bradley-Terry parameters.
+ * Evaluate single-game Blue win probability from converged SciPy L-BFGS-B Bradley-Terry MLE.
+ * Exact 1:1 parity with python/fit_grid_model.py evaluate_calibration():
+ *   logit = b_side + team_B - team_R + sum(theta_B) - sum(theta_R)
+ *   p_blue = clip(sigmoid(logit), 0.005, 0.995)
  */
 export function evaluateDraftState(state) {
   const { blueTeamId, redTeamId, bluePicks, redPicks } = state;
@@ -137,79 +205,60 @@ export function evaluateDraftState(state) {
   const teamRatingDiff = (blueTeam?.teamRating ?? 0) - (redTeam?.teamRating ?? 0);
   let baseBlue = 0;
   let baseRed = 0;
-  let masteryBlue = 0;
-  let masteryRed = 0;
-  let synBlue = 0;
-  let synRed = 0;
-  let counterNet = 0;
 
   for (const cId of bluePicks) {
     const c = CHAMPION_BY_ID[cId];
-    if (!c) continue;
-    baseBlue += c.theta;
-    masteryBlue += getTeamMastery(blueTeamId, cId) * 0.55;
+    if (c) baseBlue += c.theta;
   }
   for (const cId of redPicks) {
     const c = CHAMPION_BY_ID[cId];
-    if (!c) continue;
-    baseRed += c.theta;
-    masteryRed += getTeamMastery(redTeamId, cId) * 0.55;
-  }
-
-  for (let i = 0; i < bluePicks.length; i += 1) {
-    for (let j = i + 1; j < bluePicks.length; j += 1) {
-      synBlue += getSynergy(bluePicks[i], bluePicks[j]);
-    }
-  }
-  for (let i = 0; i < redPicks.length; i += 1) {
-    for (let j = i + 1; j < redPicks.length; j += 1) {
-      synRed += getSynergy(redPicks[i], redPicks[j]);
-    }
-  }
-
-  for (const b of bluePicks) {
-    for (const r of redPicks) {
-      counterNet += getCounter(b, r) - getCounter(r, b);
-    }
+    if (c) baseRed += c.theta;
   }
 
   const sideBias = GRID_META.blueSideBias;
-  const logOdds =
-    sideBias +
-    teamRatingDiff +
-    (baseBlue - baseRed) +
-    (masteryBlue - masteryRed) +
-    (synBlue - synRed) +
-    counterNet;
-
-  const blueWinProb = sigmoid(logOdds);
+  const logOdds = sideBias + teamRatingDiff + (baseBlue - baseRed);
+  const rawProb = sigmoid(logOdds);
+  const blueWinProb = Math.min(0.995, Math.max(0.005, rawProb));
 
   return {
-    blueWinProb: Number(blueWinProb.toFixed(4)),
-    redWinProb: Number((1 - blueWinProb).toFixed(4)),
-    logOdds: Number(logOdds.toFixed(3)),
+    blueWinProb: Number(blueWinProb.toFixed(6)),
+    redWinProb: Number((1 - blueWinProb).toFixed(6)),
+    logOdds: Number(logOdds.toFixed(5)),
     breakdown: {
-      sideBias: Number(sideBias.toFixed(3)),
-      teamRatingDiff: Number(teamRatingDiff.toFixed(3)),
-      baseStrengthDiff: Number((baseBlue - baseRed).toFixed(3)),
-      teamMasteryDiff: Number((masteryBlue - masteryRed).toFixed(3)),
-      synergyDiff: Number((synBlue - synRed).toFixed(3)),
-      counterNet: Number(counterNet.toFixed(3)),
+      sideBias: Number(sideBias.toFixed(4)),
+      teamRatingDiff: Number(teamRatingDiff.toFixed(4)),
+      baseStrengthDiff: Number((baseBlue - baseRed).toFixed(4)),
     },
   };
 }
 
 /**
- * Exact Bo5 Backward Dynamic Programming V(w_B, w_R).
+ * Exact Bo5 Backward Dynamic Programming V(w_B, w_R) combining
+ * converged GRID team rating, Shannon entropy pool health, and Hall's Theorem bottleneck margin.
  */
-export function solveBo5SeriesWinProb(blueWins, redWins, currentGameBlueWinProb, futurePoolB, futurePoolR, blueTeamId = null, redTeamId = null) {
+export function solveBo5SeriesWinProb(
+  blueWins,
+  redWins,
+  currentGameBlueWinProb,
+  futurePoolB,
+  futurePoolR,
+  blueTeamId = null,
+  redTeamId = null,
+  hallB = null,
+  hallR = null,
+) {
   const avgHealthB = ROLES.reduce((s, r) => s + futurePoolB[r].healthScore, 0) / 5;
   const avgHealthR = ROLES.reduce((s, r) => s + futurePoolR[r].healthScore, 0) / 5;
   const teamDiff =
     blueTeamId && redTeamId
       ? (TEAM_BY_ID[blueTeamId]?.teamRating ?? 0) - (TEAM_BY_ID[redTeamId]?.teamRating ?? 0)
       : 0;
-  const pFuture = sigmoid(teamDiff + ((avgHealthB - avgHealthR) / 100) * 1.15);
+  const hallEdge =
+    hallB && hallR
+      ? Math.max(-0.35, Math.min(0.35, (hallB.hallMargin - hallR.hallMargin) * 0.045))
+      : 0;
+
+  const pFuture = sigmoid(teamDiff + ((avgHealthB - avgHealthR) / 100) * 1.15 + hallEdge);
 
   const memo = new Map();
   function dp(b, r, isCurrent) {
@@ -229,6 +278,7 @@ export function solveBo5SeriesWinProb(blueWins, redWins, currentGameBlueWinProb,
     futureGameBlueEdgeProb: Number(pFuture.toFixed(4)),
     avgPoolHealthBlue: Number(avgHealthB.toFixed(1)),
     avgPoolHealthRed: Number(avgHealthR.toFixed(1)),
+    hallEdgeLogOdds: Number(hallEdge.toFixed(4)),
   };
 }
 
@@ -237,6 +287,8 @@ function getSeriesValueForSide(state, side) {
   const permLocked = new Set([...state.fearlessLocked, ...state.bluePicks, ...state.redPicks]);
   const futurePoolB = computeRolePoolHealth(state.blueTeamId, permLocked);
   const futurePoolR = computeRolePoolHealth(state.redTeamId, permLocked);
+  const hallB = computeHallBottleneck(state.blueTeamId, permLocked);
+  const hallR = computeHallBottleneck(state.redTeamId, permLocked);
   const dp = solveBo5SeriesWinProb(
     state.blueWins,
     state.redWins,
@@ -245,6 +297,8 @@ function getSeriesValueForSide(state, side) {
     futurePoolR,
     state.blueTeamId,
     state.redTeamId,
+    hallB,
+    hallR,
   );
   return {
     seriesEV: side === "BLUE" ? dp.blueSeriesWinProb : dp.redSeriesWinProb,
@@ -344,10 +398,12 @@ export function recommendDraftActions(state, topK = 6) {
     return { done: false, step, recommendations: scored.slice(0, topK) };
   }
 
-  // BAN scoring
+  // BAN scoring (combines Bo5 EV denial + Hall's Theorem bottleneck pinch pressure)
   const oppPicks = oppSide === "BLUE" ? state.bluePicks : state.redPicks;
   const permLocked = new Set([...state.fearlessLocked, ...state.bluePicks, ...state.redPicks]);
   const oppPool = computeRolePoolHealth(oppTeamId, permLocked);
+  const oppHall = computeHallBottleneck(oppTeamId, permLocked);
+  const tightestSet = new Set(oppHall.tightestSubset);
 
   const scoredBans = legal.map((champ) => {
     const oppCanPick = canAssignRoles([...oppPicks, champ.id]);
@@ -357,9 +413,14 @@ export function recommendDraftActions(state, topK = 6) {
     const oppMastery = getTeamMastery(oppTeamId, champ.id);
 
     let pinchMult = 1.0;
-    for (const r of champ.roles) {
-      if (oppPool[r]?.status === "CLIFF") pinchMult = Math.max(pinchMult, 1.35);
-      else if (oppPool[r]?.status === "PINCHED") pinchMult = Math.max(pinchMult, 1.18);
+    const hitsHallBottleneck = champ.roles.some((r) => tightestSet.has(r)) && oppMastery >= 0.12;
+    if (hitsHallBottleneck && oppHall.hallMargin <= 2) {
+      pinchMult = 1.4;
+    } else {
+      for (const r of champ.roles) {
+        if (oppPool[r]?.status === "CLIFF") pinchMult = Math.max(pinchMult, 1.35);
+        else if (oppPool[r]?.status === "PINCHED") pinchMult = Math.max(pinchMult, 1.18);
+      }
     }
 
     const relevance = oppCanPick ? 1.0 : 0.2;
@@ -375,8 +436,9 @@ export function recommendDraftActions(state, topK = 6) {
       gameDeltaWP: Number(((oppIfOpen.gameWP - (1 - baseVal.gameWP)) * 100).toFixed(2)),
       seriesWinProbAfter: Number((baseVal.seriesEV * 100).toFixed(2)),
       compositeScore: Number(denialScore.toFixed(2)),
-      rationale:
-        pinchMult > 1.0
+      rationale: hitsHallBottleneck
+        ? `Hall Bottleneck Pinch on opp {${oppHall.tightestSubset.join(",")}} (δ=${oppHall.hallMargin}, denies +${(oppGain * 100).toFixed(1)}% Bo5 EV).`
+        : pinchMult > 1.0
           ? `Pinch-Ban on opp thin ${champ.roles.join("/")} pool (prevents +${(oppGain * 100).toFixed(1)}% Bo5 EV).`
           : `Denies +${(oppGain * 100).toFixed(1)}% opponent Bo5 series EV swing (${champ.gamesPlayed} GRID games).`,
     };

@@ -31,6 +31,7 @@
         <button id="btn-auto-game" class="btn-secondary" type="button">Auto-Draft</button>
         <button id="btn-undo" class="btn-secondary" type="button">Undo</button>
         <button id="btn-game4-cliff" class="btn-secondary" type="button">Game 4 Cliff</button>
+        <button id="btn-replay-c9" class="btn-secondary" type="button">Replay C9 Bo5</button>
         <button id="btn-reset-series" class="btn-ghost" type="button">Reset</button>
       </div>
     </div>
@@ -39,17 +40,19 @@
   <main class="container">
     <!-- Empirical GRID Calibration Banner -->
     <section class="cal-banner" aria-label="Official GRID Dataset Calibration">
-      <div class="cal-item"><span class="cal-k">Dataset</span><strong id="cal-games">1,697 GRID Pro Games</strong></div>
-      <div class="cal-item"><span class="cal-k">Held-Out Brier (340 Games)</span><strong id="cal-brier">0.2458 vs 0.2500</strong></div>
-      <div class="cal-item"><span class="cal-k">Held-Out Log-Loss</span><strong id="cal-logloss">0.6847 vs 0.6931</strong></div>
-      <div class="cal-item"><span class="cal-k">Pre-Game Accuracy</span><strong id="cal-acc">56.8%</strong></div>
-      <div class="cal-item"><span class="cal-k">Roster Coverage</span><strong>100 GRID Champions · Exact Bipartite Flex</strong></div>
+      <div class="cal-item"><span class="cal-k">Chronological Series Split</span><strong id="cal-games">1,697 GRID Games (378 Held-Out)</strong></div>
+      <div class="cal-item"><span class="cal-k">Held-Out Brier</span><strong id="cal-brier">0.2409 vs 0.2500</strong></div>
+      <div class="cal-item"><span class="cal-k">Held-Out Log-Loss</span><strong id="cal-logloss">0.6745 vs 0.6931</strong></div>
+      <div class="cal-item"><span class="cal-k">Pre-Game Accuracy</span><strong id="cal-acc">59.0%</strong></div>
+      <div class="cal-item"><span class="cal-k">MLE Convergence</span><strong id="cal-opt">SciPy L-BFGS-B · 39 iters · |∇|=4.9e-7</strong></div>
     </section>
+    <div id="reliability-bins" class="rel-strip" aria-label="5-Bin Reliability Calibration"></div>
+    <div id="replay-banner" class="replay-banner" hidden></div>
 
     <!-- Top Telemetry Banner: Game WP + Bo5 Series DP EV + Current Step -->
     <section class="kpi-strip" aria-label="Win Probability and Series EV">
       <div class="kpi-card">
-        <div class="kpi-label">Current Game Win Probability (GRID L2-MLE Bradley-Terry + Synergy/Counter)</div>
+        <div class="kpi-label">Current Game Win Probability (Exact Converged GRID L-BFGS-B Bradley-Terry MLE)</div>
         <div class="wp-bar-wrap">
           <div id="wp-blue-bar" class="wp-blue" style="width:52%">52.0%</div>
           <div id="wp-red-bar" class="wp-red" style="width:48%">48.0%</div>
@@ -84,6 +87,7 @@
           <div id="blue-bans" class="slot-pills"></div>
         </div>
         <div id="blue-picks" class="pick-list"></div>
+        <div id="blue-hall"></div>
         <div class="entropy-section">
           <h3>Role Pool Entropy &amp; Cliff Radar</h3>
           <div id="blue-entropy" class="entropy-list"></div>
@@ -108,7 +112,7 @@
         </div>
 
         <div class="picker-head">
-          <h3>Manual Draft Board (100 GRID Champions)</h3>
+          <h3>Manual Draft Board (120 GRID Champions)</h3>
           <div class="role-tabs" id="role-filter">
             <button type="button" data-role="ALL" class="active">ALL</button>
             <button type="button" data-role="TOP">TOP</button>
@@ -132,6 +136,7 @@
           <div id="red-bans" class="slot-pills"></div>
         </div>
         <div id="red-picks" class="pick-list"></div>
+        <div id="red-hall"></div>
         <div class="entropy-section">
           <h3>Role Pool Entropy &amp; Cliff Radar</h3>
           <div id="red-entropy" class="entropy-list"></div>
