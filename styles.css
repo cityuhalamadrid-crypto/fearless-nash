@@ -69,6 +69,28 @@ button { cursor: pointer; font-weight: 600; border-radius: 8px; font-size: 0.82r
 
 .container { max-width: 1400px; margin: 0 auto; padding: 16px 18px; display: flex; flex-direction: column; gap: 16px; }
 
+.cal-banner {
+  display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between;
+  background: linear-gradient(90deg, #0b162a, #102342);
+  border: 1px solid #00aeff44; border-radius: 10px; padding: 10px 14px;
+}
+.cal-item { display: flex; flex-direction: column; gap: 2px; font-variant-numeric: tabular-nums; }
+.cal-k { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.cal-item strong { font-size: 0.84rem; color: #7dd3fc; }
+
+.champ-ico {
+  width: 28px; height: 28px; border-radius: 6px; object-fit: cover;
+  border: 1px solid #334155; background: #0f172a; flex-shrink: 0;
+}
+.champ-ico.sm { width: 20px; height: 20px; border-radius: 4px; }
+.pick-left { display: flex; align-items: center; gap: 8px; }
+.cf-box {
+  margin-bottom: 12px; padding: 9px 12px; border-radius: 8px;
+  background: #0a1426; border: 1px dashed #38bdf855; font-size: 0.78rem; color: #cbd5e1;
+}
+.cf-box strong { color: #fbbf24; }
+.champ-btn-top { display: flex; align-items: center; gap: 6px; }
+
 .kpi-strip { display: grid; grid-template-columns: 1.2fr 1.2fr 0.8fr; gap: 14px; }
 .kpi-card {
   background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px;

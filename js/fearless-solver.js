@@ -1,16 +1,14 @@
-// FearlessNash: Intertemporal Best-of-5 Fearless Draft Game-Theory Solver (v2 — Codex Audited).
-// Key upgrades from Codex R1 audit:
-// 1. Exact Bipartite Matching (`canAssignRoles`) for multi-role flex compositions (never greedily rejects valid flex comps).
-// 2. Dynamic Shannon Entropy normalized by actual total role-pool capacity log2(|R_role|);
-//    future-game pool health ONLY deducts permanent Fearless locks + current picks (NOT temporary bans!).
-// 3. True Sequence-Aware 2-Ply Series-Value Search directly optimizing Bo5 V_series(s):
-//    maximizes over consecutive friendly turns (e.g. R1->R2, B2->B3) and minimizes over opponent replies!
+// FearlessNash: Intertemporal Best-of-5 Fearless Draft Game-Theory Solver (v3 — GRID Empirical MLE).
+// Powered by 1,697 official Cloud9 x JetBrains GRID pro LoL games (L2-regularized Bradley-Terry MLE),
+// Exact Bipartite Matching for flex roles, Dynamic Shannon Entropy Pool-Cliff Index,
+// Riot 2026 First Selection support, and Sequence-Aware 2-Ply Series-Value Search.
 
 import {
+  buildDraftSequence,
   CHAMPIONS,
   CHAMPION_BY_ID,
   COUNTER_PAIRS,
-  DRAFT_SEQUENCE,
+  GRID_META,
   ROLES,
   SYNERGY_PAIRS,
   TEAM_BY_ID,
@@ -55,9 +53,7 @@ export function getTeamMastery(teamId, champId) {
 }
 
 /**
- * Exact Bipartite Matching (Augmenting-Path DFS):
- * Returns true iff the given array of champion IDs (length <= 5) can be assigned to
- * distinct roles among TOP/JGL/MID/ADC/SUP. Solves flex-pick ambiguity exactly!
+ * Exact Bipartite Matching (Augmenting-Path DFS) for flex-role feasibility.
  */
 export function canAssignRoles(picks) {
   if (picks.length > 5) return false;
@@ -84,17 +80,15 @@ export function canAssignRoles(picks) {
 }
 
 /**
- * Compute Shannon Entropy Role-Pool Health (0..100) normalized against actual role capacity.
- * Note: For future-game Bo5 DP, pass ONLY permanent locks (fearlessLocked + current picks),
- * NOT temporary single-game bans!
+ * Dynamic Shannon Entropy Role-Pool Health normalized by actual GRID role capacity.
  */
-export function computeRolePoolHealth(teamId, unavailableSet) {
+export function computeRolePoolHealth(teamId, permanentUnavailableSet) {
   const team = TEAM_BY_ID[teamId];
   const result = {};
 
   for (const role of ROLES) {
     const roleChamps = CHAMPIONS.filter(
-      (c) => c.roles.includes(role) && !unavailableSet.has(c.id),
+      (c) => c.roles.includes(role) && !permanentUnavailableSet.has(c.id),
     );
     const weights = roleChamps.map((c) => {
       const mastery = team?.signaturePools?.[role]?.[c.id] || 0;
@@ -111,14 +105,14 @@ export function computeRolePoolHealth(teamId, unavailableSet) {
     }
 
     const signatureRemaining = roleChamps.filter(
-      (c) => (team?.signaturePools?.[role]?.[c.id] || 0) >= 0.16,
+      (c) => (team?.signaturePools?.[role]?.[c.id] || 0) >= 0.12,
     ).length;
 
     const maxEntropy = Math.log2(Math.max(2, TOTAL_ROLE_COUNT[role]));
     const healthScore = Math.min(100, Math.round((entropy / maxEntropy) * 100));
     let status = "DEEP";
-    if (signatureRemaining <= 1 || roleChamps.length <= 4) status = "CLIFF";
-    else if (signatureRemaining <= 2 || healthScore < 76) status = "PINCHED";
+    if (signatureRemaining <= 1 || roleChamps.length <= 5) status = "CLIFF";
+    else if (signatureRemaining <= 2 || healthScore < 82) status = "PINCHED";
 
     result[role] = {
       role,
@@ -133,13 +127,14 @@ export function computeRolePoolHealth(teamId, unavailableSet) {
 }
 
 /**
- * Evaluate single-game Blue win probability using mean-centered Bradley-Terry log-odds
- * (eliminates artificial partial-draft bias toward whichever side picked first).
+ * Evaluate single-game Blue win probability from GRID-fitted L2-MLE Bradley-Terry parameters.
  */
 export function evaluateDraftState(state) {
   const { blueTeamId, redTeamId, bluePicks, redPicks } = state;
   const blueTeam = TEAM_BY_ID[blueTeamId];
+  const redTeam = TEAM_BY_ID[redTeamId];
 
+  const teamRatingDiff = (blueTeam?.teamRating ?? 0) - (redTeam?.teamRating ?? 0);
   let baseBlue = 0;
   let baseRed = 0;
   let masteryBlue = 0;
@@ -152,13 +147,13 @@ export function evaluateDraftState(state) {
     const c = CHAMPION_BY_ID[cId];
     if (!c) continue;
     baseBlue += c.theta;
-    masteryBlue += getTeamMastery(blueTeamId, cId);
+    masteryBlue += getTeamMastery(blueTeamId, cId) * 0.55;
   }
   for (const cId of redPicks) {
     const c = CHAMPION_BY_ID[cId];
     if (!c) continue;
     baseRed += c.theta;
-    masteryRed += getTeamMastery(redTeamId, cId);
+    masteryRed += getTeamMastery(redTeamId, cId) * 0.55;
   }
 
   for (let i = 0; i < bluePicks.length; i += 1) {
@@ -178,35 +173,14 @@ export function evaluateDraftState(state) {
     }
   }
 
-  const damageBalance = (picks) => {
-    if (picks.length < 3) return 0;
-    let ad = 0;
-    let ap = 0;
-    for (const id of picks) {
-      const dmg = CHAMPION_BY_ID[id]?.damage;
-      if (dmg === "AD") ad += 1;
-      else if (dmg === "AP") ap += 1;
-      else {
-        ad += 0.5;
-        ap += 0.5;
-      }
-    }
-    if (ad >= 4 || ap >= 4) return -0.18;
-    if (ad >= 1.5 && ap >= 1.5) return 0.08;
-    return 0;
-  };
-
-  const balBlue = damageBalance(bluePicks);
-  const balRed = damageBalance(redPicks);
-  const sideBias = blueTeam?.blueSideBias ?? 0.08;
-
+  const sideBias = GRID_META.blueSideBias;
   const logOdds =
     sideBias +
+    teamRatingDiff +
     (baseBlue - baseRed) +
     (masteryBlue - masteryRed) +
     (synBlue - synRed) +
-    counterNet +
-    (balBlue - balRed);
+    counterNet;
 
   const blueWinProb = sigmoid(logOdds);
 
@@ -216,23 +190,26 @@ export function evaluateDraftState(state) {
     logOdds: Number(logOdds.toFixed(3)),
     breakdown: {
       sideBias: Number(sideBias.toFixed(3)),
+      teamRatingDiff: Number(teamRatingDiff.toFixed(3)),
       baseStrengthDiff: Number((baseBlue - baseRed).toFixed(3)),
       teamMasteryDiff: Number((masteryBlue - masteryRed).toFixed(3)),
       synergyDiff: Number((synBlue - synRed).toFixed(3)),
       counterNet: Number(counterNet.toFixed(3)),
-      damageBalanceDiff: Number((balBlue - balRed).toFixed(3)),
     },
   };
 }
 
 /**
- * Exact Bo5 Series Win Probability via Backward Dynamic Programming V(w_B, w_R).
- * Future-game pool-entropy edge depends strictly on permanent Fearless locks (not temp bans).
+ * Exact Bo5 Backward Dynamic Programming V(w_B, w_R).
  */
-export function solveBo5SeriesWinProb(blueWins, redWins, currentGameBlueWinProb, futurePoolB, futurePoolR) {
+export function solveBo5SeriesWinProb(blueWins, redWins, currentGameBlueWinProb, futurePoolB, futurePoolR, blueTeamId = null, redTeamId = null) {
   const avgHealthB = ROLES.reduce((s, r) => s + futurePoolB[r].healthScore, 0) / 5;
   const avgHealthR = ROLES.reduce((s, r) => s + futurePoolR[r].healthScore, 0) / 5;
-  const pFuture = sigmoid(((avgHealthB - avgHealthR) / 100) * 1.15);
+  const teamDiff =
+    blueTeamId && redTeamId
+      ? (TEAM_BY_ID[blueTeamId]?.teamRating ?? 0) - (TEAM_BY_ID[redTeamId]?.teamRating ?? 0)
+      : 0;
+  const pFuture = sigmoid(teamDiff + ((avgHealthB - avgHealthR) / 100) * 1.15);
 
   const memo = new Map();
   function dp(b, r, isCurrent) {
@@ -266,8 +243,13 @@ function getSeriesValueForSide(state, side) {
     evalRes.blueWinProb,
     futurePoolB,
     futurePoolR,
+    state.blueTeamId,
+    state.redTeamId,
   );
-  return side === "BLUE" ? dp.blueSeriesWinProb : dp.redSeriesWinProb;
+  return {
+    seriesEV: side === "BLUE" ? dp.blueSeriesWinProb : dp.redSeriesWinProb,
+    gameWP: side === "BLUE" ? evalRes.blueWinProb : evalRes.redWinProb,
+  };
 }
 
 function applyActionImmutable(state, step, champId) {
@@ -300,13 +282,11 @@ function getLegalChampions(state, step) {
 }
 
 /**
- * Sequence-Aware 2-Ply Series-Value Recommendation Engine:
- * Directly optimizes V_series(s):
- *   - For PICKs: evaluates 2-ply lookahead over top-8 plausible next actions (max if friendly consecutive turn, min if opponent reply).
- *   - For BANs: computes exact opponent series-EV denial + Fearless role-cliff pinch bonus.
+ * Sequence-Aware 2-Ply Series-Value Search supporting Riot 2026 First Selection.
  */
 export function recommendDraftActions(state, topK = 6) {
-  const step = DRAFT_SEQUENCE[state.currentStepIndex];
+  const sequence = buildDraftSequence(state.firstPickSide || "BLUE");
+  const step = sequence[state.currentStepIndex];
   if (!step) {
     return { done: true, recommendations: [] };
   }
@@ -314,33 +294,33 @@ export function recommendDraftActions(state, topK = 6) {
   const actingSide = step.side;
   const oppSide = actingSide === "BLUE" ? "RED" : "BLUE";
   const oppTeamId = oppSide === "BLUE" ? state.blueTeamId : state.redTeamId;
-  const baseSeriesEV = getSeriesValueForSide(state, actingSide);
+  const baseVal = getSeriesValueForSide(state, actingSide);
   const legal = getLegalChampions(state, step);
 
   if (step.type === "PICK") {
-    const nextStep = DRAFT_SEQUENCE[state.currentStepIndex + 1];
-    // Pre-rank legal picks by 1-ply series EV, then run exact 2-ply minimax/maximax on top 14 candidates
+    const nextStep = sequence[state.currentStepIndex + 1];
     const onePly = legal.map((c) => {
       const s1 = applyActionImmutable(state, step, c.id);
-      return { champ: c, s1, v1: getSeriesValueForSide(s1, actingSide) };
+      const val1 = getSeriesValueForSide(s1, actingSide);
+      return { champ: c, s1, v1: val1.seriesEV, g1: val1.gameWP };
     });
     onePly.sort((a, b) => b.v1 - a.v1);
-    const shortlist = onePly.slice(0, 14);
+    const shortlist = onePly.slice(0, 12);
 
-    const scored = shortlist.map(({ champ, s1, v1 }) => {
+    const scored = shortlist.map(({ champ, s1, v1, g1 }) => {
       let v2 = v1;
       if (nextStep && nextStep.type === "PICK") {
         const nextLegal = getLegalChampions(s1, nextStep);
-        const nextScored = nextLegal.map((nc) => {
+        const nextScored = nextLegal.slice(0, 20).map((nc) => {
           const s2 = applyActionImmutable(s1, nextStep, nc.id);
-          return getSeriesValueForSide(s2, actingSide);
+          return getSeriesValueForSide(s2, actingSide).seriesEV;
         });
         if (nextScored.length > 0) {
-          // Consecutive friendly pick (e.g. R1->R2, B2->B3): MAX; Opponent reply: MIN
           v2 = nextStep.side === actingSide ? Math.max(...nextScored) : Math.min(...nextScored);
         }
       }
-      const deltaSeriesPct = (v2 - baseSeriesEV) * 100;
+      const deltaSeriesPct = (v2 - baseVal.seriesEV) * 100;
+      const deltaGamePct = (g1 - baseVal.gameWP) * 100;
       const oppMastery = getTeamMastery(oppTeamId, champ.id);
 
       return {
@@ -348,13 +328,15 @@ export function recommendDraftActions(state, topK = 6) {
         name: champ.name,
         roles: champ.roles,
         flex: champ.flex,
+        gamesPlayed: champ.gamesPlayed,
         actionType: "PICK",
+        gameDeltaWP: Number(deltaGamePct.toFixed(2)),
         seriesWinProbAfter: Number((v2 * 100).toFixed(2)),
         compositeScore: Number(deltaSeriesPct.toFixed(2)),
         rationale:
-          `2-Ply Bo5 EV ${(v2 * 100).toFixed(1)}% (${deltaSeriesPct >= 0 ? "+" : ""}${deltaSeriesPct.toFixed(2)}%)` +
+          `Bo5 EV ${(v2 * 100).toFixed(1)}% (${deltaSeriesPct >= 0 ? "+" : ""}${deltaSeriesPct.toFixed(2)}%) · Game ΔWP ${deltaGamePct >= 0 ? "+" : ""}${deltaGamePct.toFixed(1)}%` +
           (champ.flex ? ` · Flex (${champ.roles.join("/")})` : "") +
-          (oppMastery >= 0.18 ? " · Fearless-locks opponent comfort" : ""),
+          (oppMastery >= 0.14 ? " · Fearless-denies opp comfort" : ""),
       };
     });
 
@@ -362,7 +344,7 @@ export function recommendDraftActions(state, topK = 6) {
     return { done: false, step, recommendations: scored.slice(0, topK) };
   }
 
-  // BAN scoring: measure exact opponent series-EV swing if left open, weighted by role-cliff pressure
+  // BAN scoring
   const oppPicks = oppSide === "BLUE" ? state.bluePicks : state.redPicks;
   const permLocked = new Set([...state.fearlessLocked, ...state.bluePicks, ...state.redPicks]);
   const oppPool = computeRolePoolHealth(oppTeamId, permLocked);
@@ -370,8 +352,8 @@ export function recommendDraftActions(state, topK = 6) {
   const scoredBans = legal.map((champ) => {
     const oppCanPick = canAssignRoles([...oppPicks, champ.id]);
     const simOppPickState = applyActionImmutable(state, { ...step, side: oppSide, type: "PICK" }, champ.id);
-    const oppSeriesIfOpen = getSeriesValueForSide(simOppPickState, oppSide);
-    const oppGain = oppSeriesIfOpen - (1 - baseSeriesEV);
+    const oppIfOpen = getSeriesValueForSide(simOppPickState, oppSide);
+    const oppGain = oppIfOpen.seriesEV - (1 - baseVal.seriesEV);
     const oppMastery = getTeamMastery(oppTeamId, champ.id);
 
     let pinchMult = 1.0;
@@ -388,13 +370,15 @@ export function recommendDraftActions(state, topK = 6) {
       name: champ.name,
       roles: champ.roles,
       flex: champ.flex,
+      gamesPlayed: champ.gamesPlayed,
       actionType: "BAN",
-      seriesWinProbAfter: Number((baseSeriesEV * 100).toFixed(2)),
+      gameDeltaWP: Number(((oppIfOpen.gameWP - (1 - baseVal.gameWP)) * 100).toFixed(2)),
+      seriesWinProbAfter: Number((baseVal.seriesEV * 100).toFixed(2)),
       compositeScore: Number(denialScore.toFixed(2)),
       rationale:
         pinchMult > 1.0
-          ? `Pinch-Ban on opponent's thin ${champ.roles.join("/")} pool (prevents +${(oppGain * 100).toFixed(1)}% Bo5 EV).`
-          : `Denies +${(oppGain * 100).toFixed(1)}% opponent Bo5 series EV swing.`,
+          ? `Pinch-Ban on opp thin ${champ.roles.join("/")} pool (prevents +${(oppGain * 100).toFixed(1)}% Bo5 EV).`
+          : `Denies +${(oppGain * 100).toFixed(1)}% opponent Bo5 series EV swing (${champ.gamesPlayed} GRID games).`,
     };
   });
 

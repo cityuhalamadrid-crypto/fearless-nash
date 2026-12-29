@@ -1,232 +1,59 @@
-// Pro League of Legends 2025-2026 Fearless Draft Meta Dataset (75 Champions — 15 per role)
-// Supports complete 5-game Bo5 Fearless Drafts (60+ unique champions required in Game 5).
+// FearlessNash Data Module — Powered directly by the Official Cloud9 x JetBrains GRID Dataset
+// (1,697 real pro LoL games from stl-hackathon-2026-grid-starter, 100 champions, 10 pro teams).
+
+import { GRID_EMPIRICAL_MODEL } from "./grid-empirical-model.js";
 
 export const ROLES = ["TOP", "JGL", "MID", "ADC", "SUP"];
+export const GRID_META = {
+  source: GRID_EMPIRICAL_MODEL.source,
+  ddragonVersion: GRID_EMPIRICAL_MODEL.ddragonVersion,
+  totalProGames: GRID_EMPIRICAL_MODEL.totalProGames,
+  trainGames: GRID_EMPIRICAL_MODEL.trainGames,
+  blueSideBias: GRID_EMPIRICAL_MODEL.blueSideBias,
+  heldOutCalibration: GRID_EMPIRICAL_MODEL.heldOutCalibration,
+};
 
-export const DRAFT_SEQUENCE = [
-  { step: 1, side: "BLUE", type: "BAN", phase: "Ban Phase 1" },
-  { step: 2, side: "RED", type: "BAN", phase: "Ban Phase 1" },
-  { step: 3, side: "BLUE", type: "BAN", phase: "Ban Phase 1" },
-  { step: 4, side: "RED", type: "BAN", phase: "Ban Phase 1" },
-  { step: 5, side: "BLUE", type: "BAN", phase: "Ban Phase 1" },
-  { step: 6, side: "RED", type: "BAN", phase: "Ban Phase 1" },
-  { step: 7, side: "BLUE", type: "PICK", phase: "Pick Phase 1" },
-  { step: 8, side: "RED", type: "PICK", phase: "Pick Phase 1" },
-  { step: 9, side: "RED", type: "PICK", phase: "Pick Phase 1" },
-  { step: 10, side: "BLUE", type: "PICK", phase: "Pick Phase 1" },
-  { step: 11, side: "BLUE", type: "PICK", phase: "Pick Phase 1" },
-  { step: 12, side: "RED", type: "PICK", phase: "Pick Phase 1" },
-  { step: 13, side: "RED", type: "BAN", phase: "Ban Phase 2" },
-  { step: 14, side: "BLUE", type: "BAN", phase: "Ban Phase 2" },
-  { step: 15, side: "RED", type: "BAN", phase: "Ban Phase 2" },
-  { step: 16, side: "BLUE", type: "BAN", phase: "Ban Phase 2" },
-  { step: 17, side: "RED", type: "PICK", phase: "Pick Phase 2" },
-  { step: 18, side: "BLUE", type: "PICK", phase: "Pick Phase 2" },
-  { step: 19, side: "BLUE", type: "PICK", phase: "Pick Phase 2" },
-  { step: 20, side: "RED", type: "PICK", phase: "Pick Phase 2" },
-];
+/**
+ * Generate the official 20-step Pro Tournament Draft sequence supporting
+ * Riot's 2026 First Selection rule (either BLUE or RED can hold First Pick priority).
+ */
+export function buildDraftSequence(firstPickSide = "BLUE") {
+  const A = firstPickSide === "RED" ? "RED" : "BLUE";
+  const B = A === "BLUE" ? "RED" : "BLUE";
+  return [
+    { step: 1, side: A, type: "BAN", phase: "Ban Phase 1" },
+    { step: 2, side: B, type: "BAN", phase: "Ban Phase 1" },
+    { step: 3, side: A, type: "BAN", phase: "Ban Phase 1" },
+    { step: 4, side: B, type: "BAN", phase: "Ban Phase 1" },
+    { step: 5, side: A, type: "BAN", phase: "Ban Phase 1" },
+    { step: 6, side: B, type: "BAN", phase: "Ban Phase 1" },
+    { step: 7, side: A, type: "PICK", phase: "Pick Phase 1" },
+    { step: 8, side: B, type: "PICK", phase: "Pick Phase 1" },
+    { step: 9, side: B, type: "PICK", phase: "Pick Phase 1" },
+    { step: 10, side: A, type: "PICK", phase: "Pick Phase 1" },
+    { step: 11, side: A, type: "PICK", phase: "Pick Phase 1" },
+    { step: 12, side: B, type: "PICK", phase: "Pick Phase 1" },
+    { step: 13, side: B, type: "BAN", phase: "Ban Phase 2" },
+    { step: 14, side: A, type: "BAN", phase: "Ban Phase 2" },
+    { step: 15, side: B, type: "BAN", phase: "Ban Phase 2" },
+    { step: 16, side: A, type: "BAN", phase: "Ban Phase 2" },
+    { step: 17, side: B, type: "PICK", phase: "Pick Phase 2" },
+    { step: 18, side: A, type: "PICK", phase: "Pick Phase 2" },
+    { step: 19, side: A, type: "PICK", phase: "Pick Phase 2" },
+    { step: 20, side: B, type: "PICK", phase: "Pick Phase 2" },
+  ];
+}
 
-// 75 Pro Meta Champions (15 primary per role) with mean-centered Bradley-Terry log-odds theta
-export const CHAMPIONS = [
-  // TOP (15)
-  { id: "ksante", name: "K'Sante", roles: ["TOP"], theta: 0.14, damage: "AD", flex: false },
-  { id: "rumble", name: "Rumble", roles: ["TOP", "MID"], theta: 0.20, damage: "AP", flex: true },
-  { id: "gnar", name: "Gnar", roles: ["TOP"], theta: 0.06, damage: "AD", flex: false },
-  { id: "renekton", name: "Renekton", roles: ["TOP"], theta: 0.00, damage: "AD", flex: false },
-  { id: "jax", name: "Jax", roles: ["TOP"], theta: 0.08, damage: "MIX", flex: false },
-  { id: "ambessa", name: "Ambessa", roles: ["TOP", "JGL"], theta: 0.17, damage: "AD", flex: true },
-  { id: "ornn", name: "Ornn", roles: ["TOP"], theta: 0.03, damage: "AP", flex: false },
-  { id: "jayce", name: "Jayce", roles: ["TOP", "MID"], theta: 0.05, damage: "AD", flex: true },
-  { id: "aatrox", name: "Aatrox", roles: ["TOP"], theta: 0.02, damage: "AD", flex: false },
-  { id: "camille", name: "Camille", roles: ["TOP"], theta: 0.04, damage: "AD", flex: false },
-  { id: "sion", name: "Sion", roles: ["TOP"], theta: -0.02, damage: "AD", flex: false },
-  { id: "gwen", name: "Gwen", roles: ["TOP"], theta: 0.07, damage: "AP", flex: false },
-  { id: "gragas", name: "Gragas", roles: ["TOP", "JGL", "SUP"], theta: 0.05, damage: "AP", flex: true },
-  { id: "mordekaiser", name: "Mordekaiser", roles: ["TOP"], theta: -0.04, damage: "AP", flex: false },
-  { id: "kennen", name: "Kennen", roles: ["TOP"], theta: 0.01, damage: "AP", flex: false },
-  // JUNGLE (15)
-  { id: "vi", name: "Vi", roles: ["JGL"], theta: 0.16, damage: "AD", flex: false },
-  { id: "sejuani", name: "Sejuani", roles: ["JGL"], theta: 0.09, damage: "AP", flex: false },
-  { id: "maokai", name: "Maokai", roles: ["JGL", "SUP"], theta: 0.12, damage: "AP", flex: true },
-  { id: "viego", name: "Viego", roles: ["JGL"], theta: 0.07, damage: "AD", flex: false },
-  { id: "xin_zhao", name: "Xin Zhao", roles: ["JGL"], theta: 0.10, damage: "AD", flex: false },
-  { id: "skarner", name: "Skarner", roles: ["JGL", "TOP"], theta: 0.18, damage: "AD", flex: true },
-  { id: "zyra", name: "Zyra", roles: ["JGL", "SUP"], theta: 0.05, damage: "AP", flex: true },
-  { id: "nocturne", name: "Nocturne", roles: ["JGL"], theta: 0.06, damage: "AD", flex: false },
-  { id: "lee_sin", name: "Lee Sin", roles: ["JGL"], theta: 0.01, damage: "AD", flex: false },
-  { id: "wukong", name: "Wukong", roles: ["JGL"], theta: 0.08, damage: "AD", flex: false },
-  { id: "jarvan_iv", name: "Jarvan IV", roles: ["JGL"], theta: 0.04, damage: "AD", flex: false },
-  { id: "lillia", name: "Lillia", roles: ["JGL"], theta: 0.05, damage: "AP", flex: false },
-  { id: "ivern", name: "Ivern", roles: ["JGL"], theta: 0.02, damage: "AP", flex: false },
-  { id: "brand", name: "Brand", roles: ["JGL", "SUP"], theta: 0.00, damage: "AP", flex: true },
-  { id: "nidalee", name: "Nidalee", roles: ["JGL"], theta: 0.03, damage: "AP", flex: false },
-  // MID (15)
-  { id: "azir", name: "Azir", roles: ["MID"], theta: 0.19, damage: "AP", flex: false },
-  { id: "orianna", name: "Orianna", roles: ["MID"], theta: 0.15, damage: "AP", flex: false },
-  { id: "ahri", name: "Ahri", roles: ["MID"], theta: 0.11, damage: "AP", flex: false },
-  { id: "taliyah", name: "Taliyah", roles: ["MID", "JGL"], theta: 0.13, damage: "AP", flex: true },
-  { id: "corki", name: "Corki", roles: ["MID", "ADC"], theta: 0.10, damage: "AD", flex: true },
-  { id: "aurora", name: "Aurora", roles: ["MID", "TOP"], theta: 0.16, damage: "AP", flex: true },
-  { id: "sylas", name: "Sylas", roles: ["MID"], theta: 0.08, damage: "AP", flex: false },
-  { id: "yone", name: "Yone", roles: ["MID", "TOP"], theta: 0.14, damage: "MIX", flex: true },
-  { id: "syndra", name: "Syndra", roles: ["MID"], theta: 0.06, damage: "AP", flex: false },
-  { id: "leblanc", name: "LeBlanc", roles: ["MID"], theta: 0.07, damage: "AP", flex: false },
-  { id: "hwei", name: "Hwei", roles: ["MID"], theta: 0.05, damage: "AP", flex: false },
-  { id: "galio", name: "Galio", roles: ["MID", "SUP"], theta: 0.06, damage: "AP", flex: true },
-  { id: "viktor", name: "Viktor", roles: ["MID"], theta: 0.04, damage: "AP", flex: false },
-  { id: "akali", name: "Akali", roles: ["MID", "TOP"], theta: 0.03, damage: "AP", flex: true },
-  { id: "tristana", name: "Tristana", roles: ["MID", "ADC"], theta: 0.02, damage: "AD", flex: true },
-  // ADC (15)
-  { id: "kalista", name: "Kalista", roles: ["ADC"], theta: 0.17, damage: "AD", flex: false },
-  { id: "varus", name: "Varus", roles: ["ADC"], theta: 0.14, damage: "MIX", flex: false },
-  { id: "kaisa", name: "Kai'Sa", roles: ["ADC"], theta: 0.12, damage: "MIX", flex: false },
-  { id: "ezreal", name: "Ezreal", roles: ["ADC"], theta: 0.07, damage: "AD", flex: false },
-  { id: "ashe", name: "Ashe", roles: ["ADC", "SUP"], theta: 0.10, damage: "AD", flex: true },
-  { id: "jinx", name: "Jinx", roles: ["ADC"], theta: 0.08, damage: "AD", flex: false },
-  { id: "xayah", name: "Xayah", roles: ["ADC"], theta: 0.06, damage: "AD", flex: false },
-  { id: "caitlyn", name: "Caitlyn", roles: ["ADC"], theta: 0.09, damage: "AD", flex: false },
-  { id: "zeri", name: "Zeri", roles: ["ADC"], theta: 0.05, damage: "AD", flex: false },
-  { id: "jhin", name: "Jhin", roles: ["ADC"], theta: 0.06, damage: "AD", flex: false },
-  { id: "lucian", name: "Lucian", roles: ["ADC"], theta: 0.04, damage: "AD", flex: false },
-  { id: "ziggs", name: "Ziggs", roles: ["ADC", "MID"], theta: 0.05, damage: "AP", flex: true },
-  { id: "miss_fortune", name: "Miss Fortune", roles: ["ADC"], theta: 0.03, damage: "AD", flex: false },
-  { id: "sivir", name: "Sivir", roles: ["ADC"], theta: 0.01, damage: "AD", flex: false },
-  { id: "draven", name: "Draven", roles: ["ADC"], theta: 0.04, damage: "AD", flex: false },
-  // SUPPORT (15)
-  { id: "rell", name: "Rell", roles: ["SUP"], theta: 0.16, damage: "AP", flex: false },
-  { id: "nautilus", name: "Nautilus", roles: ["SUP"], theta: 0.13, damage: "AP", flex: false },
-  { id: "renata", name: "Renata Glasc", roles: ["SUP"], theta: 0.14, damage: "AP", flex: false },
-  { id: "rakan", name: "Rakan", roles: ["SUP"], theta: 0.12, damage: "AP", flex: false },
-  { id: "alistar", name: "Alistar", roles: ["SUP"], theta: 0.08, damage: "AP", flex: false },
-  { id: "braum", name: "Braum", roles: ["SUP"], theta: 0.07, damage: "AP", flex: false },
-  { id: "poppy", name: "Poppy", roles: ["SUP", "JGL"], theta: 0.15, damage: "AD", flex: true },
-  { id: "leona", name: "Leona", roles: ["SUP"], theta: 0.09, damage: "AP", flex: false },
-  { id: "lulu", name: "Lulu", roles: ["SUP"], theta: 0.06, damage: "AP", flex: false },
-  { id: "bard", name: "Bard", roles: ["SUP"], theta: 0.08, damage: "AP", flex: false },
-  { id: "nami", name: "Nami", roles: ["SUP"], theta: 0.05, damage: "AP", flex: false },
-  { id: "thresh", name: "Thresh", roles: ["SUP"], theta: 0.06, damage: "AP", flex: false },
-  { id: "karma", name: "Karma", roles: ["SUP", "MID"], theta: 0.04, damage: "AP", flex: true },
-  { id: "tahm_kench", name: "Tahm Kench", roles: ["SUP", "TOP"], theta: 0.05, damage: "AP", flex: true },
-  { id: "milio", name: "Milio", roles: ["SUP"], theta: 0.03, damage: "AP", flex: false },
-];
+export const DRAFT_SEQUENCE = buildDraftSequence("BLUE");
 
+export function getChampionIconUrl(champ) {
+  if (!champ?.ddKey) return "";
+  return `https://ddragon.leagueoflegends.com/cdn/${GRID_EMPIRICAL_MODEL.ddragonVersion}/img/champion/${champ.ddKey}.png`;
+}
+
+export const CHAMPIONS = GRID_EMPIRICAL_MODEL.champions;
 export const CHAMPION_BY_ID = Object.fromEntries(CHAMPIONS.map((c) => [c.id, c]));
-
-export const SYNERGY_PAIRS = [
-  ["vi", "ahri", 0.24],
-  ["vi", "orianna", 0.22],
-  ["nocturne", "orianna", 0.26],
-  ["kalista", "renata", 0.28],
-  ["kalista", "rell", 0.20],
-  ["xayah", "rakan", 0.27],
-  ["kaisa", "nautilus", 0.23],
-  ["kaisa", "rell", 0.21],
-  ["rumble", "sejuani", 0.22],
-  ["rumble", "maokai", 0.20],
-  ["jinx", "lulu", 0.25],
-  ["zeri", "lulu", 0.24],
-  ["lucian", "nami", 0.25],
-  ["ashe", "braum", 0.19],
-  ["sejuani", "yone", 0.23],
-  ["sejuani", "renekton", 0.21],
-  ["caitlyn", "zyra", 0.22],
-  ["taliyah", "vi", 0.18],
-  ["aurora", "skarner", 0.21],
-  ["ambessa", "orianna", 0.22],
-  ["jarvan_iv", "galio", 0.22],
-];
-
-export const COUNTER_PAIRS = [
-  ["poppy", "vi", 0.25],
-  ["poppy", "rakan", 0.24],
-  ["poppy", "lee_sin", 0.22],
-  ["poppy", "ambessa", 0.20],
-  ["taliyah", "vi", 0.18],
-  ["taliyah", "ahri", 0.17],
-  ["renata", "rell", 0.21],
-  ["renata", "nautilus", 0.19],
-  ["xayah", "vi", 0.20],
-  ["xayah", "nocturne", 0.21],
-  ["braum", "nautilus", 0.18],
-  ["braum", "ashe", 0.17],
-  ["gnar", "ksante", 0.16],
-  ["rumble", "ksante", 0.19],
-  ["gwen", "ksante", 0.18],
-  ["jax", "gnar", 0.15],
-  ["sylas", "azir", 0.16],
-  ["sylas", "maokai", 0.18],
-  ["orianna", "azir", 0.14],
-  ["varus", "kalista", 0.17],
-  ["caitlyn", "kaisa", 0.18],
-  ["skarner", "sejuani", 0.16],
-];
-
-export const PRO_TEAMS = [
-  {
-    id: "cloud9",
-    name: "Cloud9 Kia",
-    league: "LTA North",
-    blueSideBias: 0.08,
-    signaturePools: {
-      TOP: { ksante: 0.22, gnar: 0.20, rumble: 0.18, ambessa: 0.19, jax: 0.16 },
-      JGL: { vi: 0.24, xin_zhao: 0.21, sejuani: 0.18, skarner: 0.20, viego: 0.17 },
-      MID: { azir: 0.21, ahri: 0.20, orianna: 0.19, aurora: 0.22, taliyah: 0.17 },
-      ADC: { kaisa: 0.23, ezreal: 0.21, varus: 0.19, kalista: 0.18, xayah: 0.17 },
-      SUP: { rell: 0.22, nautilus: 0.21, rakan: 0.20, poppy: 0.19, alistar: 0.16 },
-    },
-  },
-  {
-    id: "flyquest",
-    name: "FlyQuest",
-    league: "LTA North",
-    blueSideBias: 0.08,
-    signaturePools: {
-      TOP: { rumble: 0.22, ornn: 0.21, ksante: 0.18, renekton: 0.17, sion: 0.18 },
-      JGL: { maokai: 0.23, sejuani: 0.21, zyra: 0.22, skarner: 0.19, ivern: 0.20 },
-      MID: { orianna: 0.22, azir: 0.20, syndra: 0.19, corki: 0.18, hwei: 0.18 },
-      ADC: { kalista: 0.22, jinx: 0.21, ashe: 0.19, varus: 0.18, jhin: 0.17 },
-      SUP: { renata: 0.23, braum: 0.20, rell: 0.19, lulu: 0.18, bard: 0.19 },
-    },
-  },
-  {
-    id: "t1",
-    name: "T1",
-    league: "LCK",
-    blueSideBias: 0.10,
-    signaturePools: {
-      TOP: { rumble: 0.25, jayce: 0.24, aatrox: 0.23, gnar: 0.21, ambessa: 0.22 },
-      JGL: { vi: 0.24, lee_sin: 0.25, xin_zhao: 0.22, nocturne: 0.21, skarner: 0.20 },
-      MID: { azir: 0.27, orianna: 0.24, ahri: 0.23, sylas: 0.24, taliyah: 0.22 },
-      ADC: { varus: 0.24, caitlyn: 0.25, xayah: 0.23, kalista: 0.22, jinx: 0.21 },
-      SUP: { renata: 0.25, poppy: 0.24, rakan: 0.23, bard: 0.24, alistar: 0.22 },
-    },
-  },
-  {
-    id: "geng",
-    name: "Gen.G",
-    league: "LCK",
-    blueSideBias: 0.09,
-    signaturePools: {
-      TOP: { ksante: 0.26, jax: 0.23, rumble: 0.22, ornn: 0.21, aurora: 0.20 },
-      JGL: { skarner: 0.25, maokai: 0.24, sejuani: 0.23, zyra: 0.24, viego: 0.21 },
-      MID: { corki: 0.26, azir: 0.25, yone: 0.25, aurora: 0.24, ahri: 0.22 },
-      ADC: { ezreal: 0.24, kaisa: 0.24, zeri: 0.25, kalista: 0.22, varus: 0.21 },
-      SUP: { rell: 0.23, leona: 0.22, nautilus: 0.22, braum: 0.21, lulu: 0.20 },
-    },
-  },
-  {
-    id: "g2",
-    name: "G2 Esports",
-    league: "LEC",
-    blueSideBias: 0.08,
-    signaturePools: {
-      TOP: { ksante: 0.21, jax: 0.22, aatrox: 0.20, ambessa: 0.21, gragas: 0.20 },
-      JGL: { maokai: 0.21, vi: 0.20, viego: 0.22, nocturne: 0.20, ivern: 0.21 },
-      MID: { sylas: 0.24, orianna: 0.21, ahri: 0.22, yone: 0.23, leblanc: 0.22 },
-      ADC: { kalista: 0.24, varus: 0.21, caitlyn: 0.22, draven: 0.23, kaisa: 0.20 },
-      SUP: { poppy: 0.23, rakan: 0.22, nautilus: 0.21, renata: 0.20, bard: 0.21 },
-    },
-  },
-];
-
+export const SYNERGY_PAIRS = GRID_EMPIRICAL_MODEL.synergies;
+export const COUNTER_PAIRS = GRID_EMPIRICAL_MODEL.counters;
+export const PRO_TEAMS = GRID_EMPIRICAL_MODEL.teams;
 export const TEAM_BY_ID = Object.fromEntries(PRO_TEAMS.map((t) => [t.id, t]));

@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>FearlessNash — Intertemporal Bo5 Fearless Draft Game-Theory War Room</title>
-  <meta name="description" content="Cloud9 x JetBrains Sky's The Limit 2026 Category 2 (LoL): Intertemporal Best-of-5 Fearless Draft solver combining Bradley-Terry synergy/counter win probability, Shannon Entropy champion-pool cliff detection, and 2-ply Alpha-Beta Expectimax." />
+  <title>FearlessNash — GRID-Calibrated Bo5 Fearless Draft Game-Theory War Room</title>
+  <meta name="description" content="Cloud9 x JetBrains Sky's The Limit 2026 Category 2 (LoL): L2-regularized Bradley-Terry MLE fitted on 1,697 official GRID pro games, Shannon Entropy champion-pool cliff radar, Riot 2026 First Selection, and 2-Ply Series-Value Search." />
   <link rel="stylesheet" href="styles.css" />
   <script type="module" src="app.js"></script>
 </head>
@@ -15,27 +15,41 @@
         <div class="brand-badge" aria-hidden="true">FN</div>
         <div>
           <h1>FearlessNash</h1>
-          <p class="subtitle">Intertemporal Bo5 Fearless Draft War Room · Cloud9 × JetBrains STL 2026 (Category 2: LoL)</p>
+          <p class="subtitle">GRID-Empirical Bo5 Fearless Draft War Room · 1,697 Pro Games · Cloud9 × JetBrains STL 2026</p>
         </div>
       </div>
       <div class="series-controls">
         <select id="select-blue-team" aria-label="Blue Side Team"></select>
         <span class="vs-pill">VS</span>
         <select id="select-red-team" aria-label="Red Side Team"></select>
+        <select id="select-first-pick" aria-label="2026 First Selection Priority" title="Riot 2026 First Selection Rule">
+          <option value="BLUE">1st Pick: Blue</option>
+          <option value="RED">1st Pick: Red (2026 Rule)</option>
+        </select>
         <span id="score-pill" class="score-pill">Game 1 · Bo5 (0 - 0)</span>
-        <button id="btn-auto-step" class="btn-primary" type="button">AI Optimal Step</button>
-        <button id="btn-auto-game" class="btn-secondary" type="button">Auto-Complete Draft</button>
-        <button id="btn-game4-cliff" class="btn-secondary" type="button">Load Game 4 Cliff</button>
-        <button id="btn-reset-series" class="btn-ghost" type="button">Reset Bo5</button>
+        <button id="btn-auto-step" class="btn-primary" type="button">AI Step</button>
+        <button id="btn-auto-game" class="btn-secondary" type="button">Auto-Draft</button>
+        <button id="btn-undo" class="btn-secondary" type="button">Undo</button>
+        <button id="btn-game4-cliff" class="btn-secondary" type="button">Game 4 Cliff</button>
+        <button id="btn-reset-series" class="btn-ghost" type="button">Reset</button>
       </div>
     </div>
   </header>
 
   <main class="container">
+    <!-- Empirical GRID Calibration Banner -->
+    <section class="cal-banner" aria-label="Official GRID Dataset Calibration">
+      <div class="cal-item"><span class="cal-k">Dataset</span><strong id="cal-games">1,697 GRID Pro Games</strong></div>
+      <div class="cal-item"><span class="cal-k">Held-Out Brier (340 Games)</span><strong id="cal-brier">0.2458 vs 0.2500</strong></div>
+      <div class="cal-item"><span class="cal-k">Held-Out Log-Loss</span><strong id="cal-logloss">0.6847 vs 0.6931</strong></div>
+      <div class="cal-item"><span class="cal-k">Pre-Game Accuracy</span><strong id="cal-acc">56.8%</strong></div>
+      <div class="cal-item"><span class="cal-k">Roster Coverage</span><strong>100 GRID Champions · Exact Bipartite Flex</strong></div>
+    </section>
+
     <!-- Top Telemetry Banner: Game WP + Bo5 Series DP EV + Current Step -->
     <section class="kpi-strip" aria-label="Win Probability and Series EV">
       <div class="kpi-card">
-        <div class="kpi-label">Current Game Win Probability (Bradley-Terry + Synergy/Counter)</div>
+        <div class="kpi-label">Current Game Win Probability (GRID L2-MLE Bradley-Terry + Synergy/Counter)</div>
         <div class="wp-bar-wrap">
           <div id="wp-blue-bar" class="wp-blue" style="width:52%">52.0%</div>
           <div id="wp-red-bar" class="wp-red" style="width:48%">48.0%</div>
@@ -43,7 +57,7 @@
         <div id="wp-breakdown" class="kpi-sub"></div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Exact Bo5 Series Win Probability (Backward DP + Fearless Pool Entropy)</div>
+        <div class="kpi-label">Bo5 Series Win Probability (Backward DP + Fearless Pool Entropy)</div>
         <div class="wp-bar-wrap">
           <div id="series-blue-bar" class="wp-blue series" style="width:52%">52.0%</div>
           <div id="series-red-bar" class="wp-red series" style="width:48%">48.0%</div>
@@ -63,7 +77,7 @@
       <div class="panel side-panel blue-side">
         <div class="panel-head">
           <h2 id="blue-title">Blue Side</h2>
-          <span class="tag tag-blue">FIRST PICK</span>
+          <span id="blue-priority-tag" class="tag tag-blue">FIRST PICK</span>
         </div>
         <div class="bans-row">
           <span class="row-label">Bans</span>
@@ -76,24 +90,25 @@
         </div>
       </div>
 
-      <!-- Center: 2-Ply Intertemporal Recommendations + Champion Picker -->
+      <!-- Center: 2-Ply Series-Value Recommendations + Counterfactual + Champion Picker -->
       <div class="panel center-panel">
         <div class="panel-head">
-          <h2>Intertemporal 2-Ply Solver Recommendations</h2>
-          <span class="tag tag-gold">Pinch + Conservation EV</span>
+          <h2>Sequence-Aware 2-Ply Series-Value Recommendations</h2>
+          <span class="tag tag-gold">Optimizes Bo5 V_series</span>
         </div>
         <div id="recommendations" class="rec-list"></div>
+        <div id="counterfactual-box" class="cf-box"></div>
 
         <div id="finish-game-bar" class="finish-bar" hidden>
-          <span>Draft Complete! Record Game Result to advance Bo5 &amp; lock all 10 picked champions into Fearless Pool:</span>
+          <span>Draft Complete! Record Game Result to advance Bo5 &amp; permanently lock all 10 played champions:</span>
           <div class="btn-row">
-            <button id="btn-blue-won" class="btn-primary" type="button">Blue Won Game -> Next Game</button>
-            <button id="btn-red-won" class="btn-red" type="button">Red Won Game -> Next Game</button>
+            <button id="btn-blue-won" class="btn-primary" type="button">Blue Won Game -&gt; Next Game</button>
+            <button id="btn-red-won" class="btn-red" type="button">Red Won Game -&gt; Next Game</button>
           </div>
         </div>
 
         <div class="picker-head">
-          <h3>Manual Draft Board (Click to Lock)</h3>
+          <h3>Manual Draft Board (100 GRID Champions)</h3>
           <div class="role-tabs" id="role-filter">
             <button type="button" data-role="ALL" class="active">ALL</button>
             <button type="button" data-role="TOP">TOP</button>
@@ -110,7 +125,7 @@
       <div class="panel side-panel red-side">
         <div class="panel-head">
           <h2 id="red-title">Red Side</h2>
-          <span class="tag tag-red">COUNTER PICK</span>
+          <span id="red-priority-tag" class="tag tag-red">COUNTER PICK</span>
         </div>
         <div class="bans-row">
           <span class="row-label">Bans</span>
@@ -124,21 +139,21 @@
       </div>
     </section>
 
-    <!-- Fearless Locked Pool + GRID Upload -->
+    <!-- Fearless Locked Pool -->
     <section class="panel">
       <div class="panel-head">
         <div>
           <h2>Cumulative Fearless Locked Champions (Permanent Across Bo5)</h2>
-          <p class="kpi-sub">Every champion played in Games 1..k is permanently removed for both teams in subsequent games — creating intertemporal pool cliffs.</p>
+          <p class="kpi-sub">Every champion played in Games 1..k is permanently removed for both teams in Games k+1..5.</p>
         </div>
-        <span class="tag tag-blue">GRID .jsonl.zst Compatible</span>
+        <span class="tag tag-blue">GRID .jsonl.zst + CSV Fitted</span>
       </div>
       <div id="fearless-pool" class="fearless-pool"></div>
     </section>
   </main>
 
   <footer class="footer">
-    <p>FearlessNash · Open Source (MIT) · Built for Cloud9 × JetBrains Sky's The Limit Hackathon 2026 · Supports official GRID <code>stl-hackathon-2026-grid-starter</code> LoL feeds via <code>python/grid_ingestor.py</code>.</p>
+    <p>FearlessNash · Open Source (MIT) · Built for Cloud9 × JetBrains Sky's The Limit Hackathon 2026 · Fitted on 1,697 official GRID pro LoL games (<code>python/fit_grid_model.py</code>).</p>
     <p>FearlessNash isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p>
   </footer>
 </body>
