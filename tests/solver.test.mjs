@@ -82,6 +82,11 @@ test("Mid-draft Riot 2026 First Selection switch resets current game cleanly wit
   for (let i = 0; i < 5; i += 1) warRoom.runOptimalStep();
   assert.equal(warRoom.state.currentStepIndex, 5);
 
+  // Mid-draft First Selection reset & Cliff preset produces genuine CLIFF roles
+  const poolAfterCliff = computeRolePoolHealth(warRoom.state.blueTeamId, new Set(warRoom.state.fearlessLocked));
+  const cliffCount = Object.values(poolAfterCliff).filter((r) => r.status === "CLIFF").length;
+  assert.ok(cliffCount >= 1, `Game 4 Cliff preset must produce >= 1 CLIFF role, got ${cliffCount}`);
+
   // Switch First Selection mid-draft
   warRoom.setFirstPickSide("RED");
   assert.equal(warRoom.state.firstPickSide, "RED");

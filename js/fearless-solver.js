@@ -22,11 +22,15 @@ export function sigmoid(x) {
   return 1 / (1 + Math.exp(-x));
 }
 
-export function getTeamMastery(teamId, champId) {
+export function getTeamMastery(teamId, champId, allowedRoles = null) {
   const team = TEAM_BY_ID[teamId];
-  if (!team) return 0;
+  const champ = CHAMPION_BY_ID[champId];
+  if (!team || !champ) return 0;
+  const rolesToCheck = allowedRoles
+    ? champ.roles.filter((r) => allowedRoles.includes(r))
+    : champ.roles;
   let best = 0;
-  for (const role of ROLES) {
+  for (const role of rolesToCheck) {
     const val = team.signaturePools?.[role]?.[champId] || 0;
     if (val > best) best = val;
   }
@@ -371,6 +375,8 @@ export function recommendDraftActions(state, topK = 6) {
       let v2 = v1;
       if (nextStep && nextStep.type === "PICK") {
         const nextLegal = getLegalChampions(s1, nextStep);
+        // Rank opponent/ally responses by empirical theta (never raw popularity truncation)
+        nextLegal.sort((a, b) => b.theta - a.theta);
         const nextScored = nextLegal.slice(0, 20).map((nc) => {
           const s2 = applyActionImmutable(s1, nextStep, nc.id);
           return getSeriesValueForSide(s2, actingSide).seriesEV;
@@ -413,10 +419,26 @@ export function recommendDraftActions(state, topK = 6) {
 
   const scoredBans = legal.map((champ) => {
     const oppCanPick = canAssignRoles([...oppPicks, champ.id]);
+    if (!oppCanPick) {
+      return {
+        championId: champ.id,
+        name: champ.name,
+        roles: champ.roles,
+        flex: champ.flex,
+        gamesPlayed: champ.gamesPlayed,
+        actionType: "BAN",
+        scoreLabel: "Denial",
+        gameDeltaWP: 0,
+        seriesWinProbAfter: Number((baseVal.seriesEV * 100).toFixed(2)),
+        compositeScore: 0,
+        rationale: `Infeasible for opponent's remaining open roles (0 threat).`,
+      };
+    }
+
     const simOppPickState = applyActionImmutable(state, { ...step, side: oppSide, type: "PICK" }, champ.id);
     const oppIfOpen = getSeriesValueForSide(simOppPickState, oppSide);
     const oppGain = oppIfOpen.seriesEV - (1 - baseVal.seriesEV);
-    const oppMastery = getTeamMastery(oppTeamId, champ.id);
+    const oppMastery = getTeamMastery(oppTeamId, champ.id, champ.roles);
 
     let pinchMult = 1.0;
     const hitsHallBottleneck = champ.roles.some((r) => tightestSet.has(r)) && oppMastery >= 0.12;
@@ -429,8 +451,7 @@ export function recommendDraftActions(state, topK = 6) {
       }
     }
 
-    const relevance = oppCanPick ? 1.0 : 0.2;
-    const denialScore = (oppGain * 100 + oppMastery * 12) * pinchMult * relevance;
+    const denialScore = Math.max(0, (oppGain * 100 + oppMastery * 12) * pinchMult);
 
     return {
       championId: champ.id,
@@ -444,10 +465,10 @@ export function recommendDraftActions(state, topK = 6) {
       seriesWinProbAfter: Number((baseVal.seriesEV * 100).toFixed(2)),
       compositeScore: Number(denialScore.toFixed(2)),
       rationale: hitsHallBottleneck
-        ? `Hall Bottleneck Pinch on opp {${oppHall.tightestSubset.join(",")}} (δ=${oppHall.hallMargin}, denies +${(oppGain * 100).toFixed(1)}% Bo5 EV).`
+        ? `Hall Bottleneck Pinch on opp {${oppHall.tightestSubset.join(",")}} (δ=${oppHall.hallMargin}; threat index ${denialScore.toFixed(1)}).`
         : pinchMult > 1.0
-          ? `Pinch-Ban on opp thin ${champ.roles.join("/")} pool (prevents +${(oppGain * 100).toFixed(1)}% Bo5 EV).`
-          : `Denies +${(oppGain * 100).toFixed(1)}% opponent Bo5 series EV swing (${champ.gamesPlayed} GRID games).`,
+          ? `Pinch-Ban on opp thin ${champ.roles.join("/")} pool (threat index ${denialScore.toFixed(1)}).`
+          : `Single-pick threat index ${denialScore.toFixed(1)} (blocks opp next-pick swing; ${champ.gamesPlayed} GRID games).`,
     };
   });
 

@@ -190,7 +190,24 @@ class FearlessWarRoom {
     this.historyStack = [];
     this.replayCursor = -1;
     this.replayNote = "";
-    const locked30 = CHAMPIONS.slice(0, 30).map((c) => c.id);
+    const blueTeam = PRO_TEAMS[0];
+    const redTeam = PRO_TEAMS[1];
+    // Construct a realistic Game 4 Fearless lock pool (30 champs) that depletes
+    // both teams' primary JGL/SUP signature pools so genuine CLIFF alerts trigger
+    const lockedSet = new Set();
+    for (const role of ["JGL", "SUP", "ADC"]) {
+      for (const team of [blueTeam, redTeam]) {
+        const sigs = Object.keys(team.signaturePools?.[role] || {});
+        for (const id of sigs) {
+          if (lockedSet.size < 24) lockedSet.add(id);
+        }
+      }
+    }
+    for (const c of CHAMPIONS) {
+      if (lockedSet.size >= 30) break;
+      lockedSet.add(c.id);
+    }
+    const locked30 = [...lockedSet];
     this.state = {
       blueTeamId: PRO_TEAMS[0].id,
       redTeamId: PRO_TEAMS[1].id,
