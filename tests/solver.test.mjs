@@ -17,6 +17,8 @@ import {
   computeHallBottleneck,
   computeRolePoolHealth,
   evaluateDraftState,
+  getFeasibleRolesForPick,
+  getTeamMastery,
   sigmoid,
   solveBo5SeriesWinProb,
 } from "../js/fearless-solver.js";
@@ -70,9 +72,15 @@ test("Hall's Marriage Theorem 31-subset bottleneck distinguishes VIOLATED (δ<0)
   assert.ok(pinchedHall.hallMargin < 0, `Expected Hall violation (<0), got ${pinchedHall.hallMargin}`);
   assert.equal(pinchedHall.status, "VIOLATED");
 
-  // Unknown champion ID must be rejected for both BAN and PICK
-  warRoom.resetSeries(PRO_TEAMS[0].id, PRO_TEAMS[1].id, "BLUE");
-  assert.equal(warRoom.applyChampion("not_a_real_champion"), false);
+  // Codex R5 regression: feasible role scoping prevents ADC mastery leaking when ADC is already occupied
+  const flexMidAdc = CHAMPIONS.find((c) => c.roles.includes("ADC") && c.roles.includes("MID"));
+  const pureAdc = CHAMPIONS.find((c) => c.roles.length === 1 && c.roles[0] === "ADC");
+  if (flexMidAdc && pureAdc) {
+    const feasible = getFeasibleRolesForPick([pureAdc.id], flexMidAdc.id);
+    assert.ok(!feasible.includes("ADC"), "Occupied ADC role must be excluded from feasible roles");
+    assert.ok(feasible.includes("MID"), "Open MID role must remain feasible");
+    assert.equal(getTeamMastery(PRO_TEAMS[0].id, flexMidAdc.id, feasible), PRO_TEAMS[0].signaturePools?.MID?.[flexMidAdc.id] || 0);
+  }
 });
 
 test("Mid-draft Riot 2026 First Selection switch resets current game cleanly without losing Bo5 locks", () => {

@@ -40,7 +40,7 @@ export function getTeamMastery(teamId, champId, allowedRoles = null) {
 /**
  * Exact Bipartite Matching (Augmenting-Path DFS) for flex-role feasibility.
  */
-export function canAssignRoles(picks) {
+export function canAssignRoles(picks, forbiddenRoles = null) {
   if (picks.length > 5) return false;
   if (new Set(picks).size !== picks.length) return false;
   const roleOwner = new Map();
@@ -49,6 +49,7 @@ export function canAssignRoles(picks) {
     const champ = CHAMPION_BY_ID[champId];
     if (!champ) return false;
     for (const role of champ.roles) {
+      if (forbiddenRoles && forbiddenRoles.has(role)) continue;
       if (visited.has(role)) continue;
       visited.add(role);
       if (!roleOwner.has(role) || dfs(roleOwner.get(role), visited)) {
@@ -63,6 +64,16 @@ export function canAssignRoles(picks) {
     if (!dfs(id, new Set())) return false;
   }
   return true;
+}
+
+/**
+ * Exact set of roles that `champId` can legally occupy alongside `existingPicks`
+ * in a valid bipartite role assignment (e.g. if Ezreal occupies ADC, Ziggs only has MID).
+ */
+export function getFeasibleRolesForPick(existingPicks, champId) {
+  const champ = CHAMPION_BY_ID[champId];
+  if (!champ || existingPicks.includes(champId)) return [];
+  return champ.roles.filter((role) => canAssignRoles(existingPicks, new Set([role])));
 }
 
 /**
@@ -418,7 +429,8 @@ export function recommendDraftActions(state, topK = 6) {
   const tightestSet = new Set(oppHall.tightestSubset);
 
   const scoredBans = legal.map((champ) => {
-    const oppCanPick = canAssignRoles([...oppPicks, champ.id]);
+    const feasibleOppRoles = getFeasibleRolesForPick(oppPicks, champ.id);
+    const oppCanPick = feasibleOppRoles.length > 0;
     if (!oppCanPick) {
       return {
         championId: champ.id,
@@ -438,14 +450,14 @@ export function recommendDraftActions(state, topK = 6) {
     const simOppPickState = applyActionImmutable(state, { ...step, side: oppSide, type: "PICK" }, champ.id);
     const oppIfOpen = getSeriesValueForSide(simOppPickState, oppSide);
     const oppGain = oppIfOpen.seriesEV - (1 - baseVal.seriesEV);
-    const oppMastery = getTeamMastery(oppTeamId, champ.id, champ.roles);
+    const oppMastery = getTeamMastery(oppTeamId, champ.id, feasibleOppRoles);
 
     let pinchMult = 1.0;
-    const hitsHallBottleneck = champ.roles.some((r) => tightestSet.has(r)) && oppMastery >= 0.12;
+    const hitsHallBottleneck = feasibleOppRoles.some((r) => tightestSet.has(r)) && oppMastery >= 0.12;
     if (hitsHallBottleneck && oppHall.hallMargin <= 2) {
       pinchMult = 1.4;
     } else {
-      for (const r of champ.roles) {
+      for (const r of feasibleOppRoles) {
         if (oppPool[r]?.status === "CLIFF") pinchMult = Math.max(pinchMult, 1.35);
         else if (oppPool[r]?.status === "PINCHED") pinchMult = Math.max(pinchMult, 1.18);
       }
