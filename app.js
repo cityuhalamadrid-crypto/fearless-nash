@@ -7,6 +7,7 @@ import {
   buildDraftSequence,
   CHAMPIONS,
   CHAMPION_BY_ID,
+  CLOUD9_SCOUTING_BRIEF,
   getChampionIconUrl,
   GRID_META,
   HISTORICAL_CLOUD9_BO5,
@@ -315,6 +316,16 @@ class FearlessWarRoom {
     document.getElementById("btn-undo")?.addEventListener("click", () => this.undoLastStep());
     document.getElementById("btn-game4-cliff")?.addEventListener("click", () => this.loadGame4CliffPreset());
     document.getElementById("btn-replay-c9")?.addEventListener("click", () => this.loadHistoricalCloud9Game());
+    document.getElementById("btn-hero-replay")?.addEventListener("click", () => this.loadHistoricalCloud9Game());
+    document.getElementById("btn-test-ban-varus")?.addEventListener("click", () => {
+      const fly = PRO_TEAMS.find((t) => t.name.toLowerCase().includes("flyquest")) || PRO_TEAMS[1];
+      const c9 = PRO_TEAMS.find((t) => t.name.toLowerCase().includes("cloud9")) || PRO_TEAMS[0];
+      this.resetSeries(fly.id, c9.id, "BLUE");
+      this.syncSelectors();
+      // Step 1 Blue Ban (AI) -> Step 2 Cloud9 Red Ban: Varus!
+      this.runOptimalStep();
+      this.applyChampion("varus");
+    });
     document.getElementById("btn-reset-series")?.addEventListener("click", () => this.resetSeries());
     document.getElementById("btn-blue-won")?.addEventListener("click", () => this.recordGameWinner("BLUE"));
     document.getElementById("btn-red-won")?.addEventListener("click", () => this.recordGameWinner("RED"));
@@ -344,6 +355,26 @@ class FearlessWarRoom {
     setText("cal-logloss", `${cal.logLoss} vs ${cal.baselineLogLoss}`);
     setText("cal-acc", `${(cal.accuracy * 100).toFixed(1)}%`);
     setText("cal-opt", `${opt.optimizer} · ${opt.iterations} iters · |∇|=${opt.maxAbsGrad}`);
+
+    const scoutEl = document.getElementById("scout-threats");
+    if (scoutEl && CLOUD9_SCOUTING_BRIEF?.topGame1Threats) {
+      scoutEl.innerHTML = CLOUD9_SCOUTING_BRIEF.topGame1Threats
+        .map((t) => {
+          const nm = CHAMPION_BY_ID[t.champId]?.name || t.champId;
+          return `<span class="threat-pill"><strong>${escapeHtml(nm)}</strong>: ${t.picks}/${t.total} Game 1s (${Math.round((t.picks / Math.max(1, t.total)) * 100)}%)</span>`;
+        })
+        .join("");
+    }
+
+    const ablEl = document.getElementById("ablation-strip");
+    if (ablEl && cal.ablationTable) {
+      ablEl.innerHTML = cal.ablationTable
+        .map(
+          (row) =>
+            `<span class="ablation-chip"><strong>${escapeHtml(row.model)}</strong>: Brier ${row.brier} · LogLoss ${row.logLoss} · Acc ${(row.accuracy * 100).toFixed(1)}%</span>`,
+        )
+        .join("");
+    }
 
     const relEl = document.getElementById("reliability-bins");
     if (relEl && cal.reliabilityBins) {
@@ -572,7 +603,7 @@ class FearlessWarRoom {
 
     const points = [];
     if (this.replayNote && HISTORICAL_CLOUD9_BO5?.games?.length) {
-      if (titleEl) titleEl.textContent = `Real GRID Bo5 Trajectory: ${HISTORICAL_CLOUD9_BO5.teamA} vs. ${HISTORICAL_CLOUD9_BO5.teamB} (Series #${HISTORICAL_CLOUD9_BO5.seriesId})`;
+      if (titleEl) titleEl.textContent = `Cloud9 Kia Win-Probability Trajectory Across All 5 Games (Series #${HISTORICAL_CLOUD9_BO5.seriesId} · Side-Consistent)`;
       for (const g of HISTORICAL_CLOUD9_BO5.games) {
         const ev = evaluateDraftState({
           blueTeamId: g.blueTeamId,
@@ -580,9 +611,12 @@ class FearlessWarRoom {
           bluePicks: g.bluePicks,
           redPicks: g.redPicks,
         });
+        const c9IsBlue = g.blueTeamName.toLowerCase().includes("cloud9");
+        const c9Wp = (c9IsBlue ? ev.blueWinProb : ev.redWinProb) * 100;
+        const c9Won = (c9IsBlue && g.winnerSide === "BLUE") || (!c9IsBlue && g.winnerSide === "RED");
         points.push({
-          label: `G${g.gameNumber} (${g.winnerSide[0]})`,
-          wp: ev.blueWinProb * 100,
+          label: `G${g.gameNumber} (${c9IsBlue ? "B" : "R"}·${c9Won ? "W" : "L"})`,
+          wp: c9Wp,
           active: g.gameNumber === this.state.gameNumber,
         });
       }
@@ -634,12 +668,23 @@ class FearlessWarRoom {
 
     if (this.state.bluePicks.length === 5 && this.state.redPicks.length === 5) {
       const underdogSide = evalRes.blueWinProb < 0.5 ? "BLUE" : "RED";
-      const underdogName = underdogSide === "BLUE" ? blueTeam.name : redTeam.name;
-      const cf = computeDraftCounterfactual(this.state, underdogSide);
-      if (cf && cf.swingPct > 0.1) {
-        pmBox.innerHTML = `<strong>Coach Counterfactual Post-Mortem (${escapeHtml(underdogName)}):</strong><br/>Underdog draft WP is <strong>${cf.baseWP}%</strong>. Best legal 1-for-1 swap: replace <strong>${escapeHtml(cf.droppedName)}</strong> with available <strong>${escapeHtml(cf.addedName)}</strong> (${cf.addedRoles.join("/")}) to boost Win Probability to <strong>${cf.altWP}% (+${cf.swingPct}% swing)</strong> while preserving exact 5-role feasibility.`;
+      const underdogTeam = underdogSide === "BLUE" ? blueTeam : redTeam;
+      const priorCounts =
+        this.replayNote && CLOUD9_SCOUTING_BRIEF
+          ? underdogTeam.name.toLowerCase().includes("cloud9")
+            ? CLOUD9_SCOUTING_BRIEF.c9PriorPickCounts
+            : CLOUD9_SCOUTING_BRIEF.oppPriorPickCounts
+          : null;
+      const cf = computeDraftCounterfactual(this.state, underdogSide, priorCounts);
+      if (cf && cf.comfortSwap && cf.comfortSwap.swingPct > 0.1) {
+        const cs = cf.comfortSwap;
+        const expNote =
+          cf.experimentalSwap && cf.experimentalSwap.swingPct > cs.swingPct + 0.5
+            ? `<br/><span style="color:#94a3b8;font-size:0.74rem">Experimental / Unobserved (0 prior team games): ${escapeHtml(cf.experimentalSwap.addedName)} (+${cf.experimentalSwap.swingPct}% modeled estimate; not recommended without scrim proof).</span>`
+            : "";
+        pmBox.innerHTML = `<strong>Coach Counterfactual Post-Mortem (${escapeHtml(underdogTeam.name)} · Comfort Pick):</strong><br/>Modeled draft WP is <strong>${cs.baseWP}%</strong>. Best observed-history swap: replace <strong>${escapeHtml(cs.droppedName)}</strong> with <strong>${escapeHtml(cs.addedName)}</strong> (${cs.addedRoles.join("/")}${cs.priorGames !== null ? ` · ${cs.priorGames} prior GRID games` : ""}) for a modeled <strong>${cs.altWP}% (+${cs.swingPct}%)</strong> estimate.${expNote}`;
       } else {
-        pmBox.innerHTML = `<strong>Coach Post-Mortem:</strong> Current ${escapeHtml(underdogName)} 5-champion draft is locally optimal against all available Fearless picks.`;
+        pmBox.innerHTML = `<strong>Coach Post-Mortem:</strong> Current ${escapeHtml(underdogTeam.name)} 5-champion draft is locally optimal across observed team comfort picks.`;
       }
     } else {
       pmBox.innerHTML = `<strong>Live Coach Mode:</strong> Complete all 5 picks per side (click <strong>Auto-Draft</strong>) or click <strong>Replay C9 Bo5</strong> to run an exact 1-for-1 GRID Counterfactual Post-Mortem.`;

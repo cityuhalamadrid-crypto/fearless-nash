@@ -14,6 +14,7 @@ export const GRID_META = {
   heldOutCalibration: GRID_EMPIRICAL_MODEL.heldOutCalibration,
 };
 export const HISTORICAL_CLOUD9_BO5 = GRID_EMPIRICAL_MODEL.historicalCloud9Bo5;
+export const CLOUD9_SCOUTING_BRIEF = GRID_EMPIRICAL_MODEL.cloud9ScoutingBrief || null;
 export const ALL_TEAM_RATINGS = GRID_EMPIRICAL_MODEL.allTeamRatings || {};
 export const HOLDOUT_PARITY_FIXTURE = GRID_EMPIRICAL_MODEL.holdoutParityFixture || [];
 

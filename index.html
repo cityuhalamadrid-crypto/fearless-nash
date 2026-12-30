@@ -38,15 +38,38 @@
   </header>
 
   <main class="container">
-    <!-- Empirical GRID Calibration Banner -->
-    <section class="cal-banner" aria-label="Official GRID Dataset Calibration">
-      <div class="cal-item"><span class="cal-k">Chronological Series Split</span><strong id="cal-games">1,697 GRID Games (378 Held-Out)</strong></div>
-      <div class="cal-item"><span class="cal-k">Held-Out Brier</span><strong id="cal-brier">0.2409 vs 0.2500</strong></div>
-      <div class="cal-item"><span class="cal-k">Held-Out Log-Loss</span><strong id="cal-logloss">0.6745 vs 0.6931</strong></div>
-      <div class="cal-item"><span class="cal-k">Pre-Game Accuracy</span><strong id="cal-acc">59.0%</strong></div>
-      <div class="cal-item"><span class="cal-k">MLE Convergence</span><strong id="cal-opt">SciPy L-BFGS-B · 39 iters · |∇|=4.9e-7</strong></div>
+    <!-- Above-the-Fold Cloud9 Coach Scouting Briefing Hero -->
+    <section class="panel scouting-hero" aria-label="Cloud9 Pre-Series Opponent Scouting Briefing">
+      <div class="scout-head">
+        <div>
+          <span class="tag tag-blue">PRE-SERIES SCOUTING BRIEF · ZERO HINDSIGHT (CUTOFF 2025-06-07)</span>
+          <h2 id="scout-headline" class="scout-title">FlyQuest picked Varus in 8 of their last 18 Game 1s. Should Cloud9 ban it?</h2>
+          <p class="kpi-sub">Computed strictly from official GRID matches prior to Series #2796218. Compare banning Varus vs. replaying the actual 5-game Cloud9 Kia vs. FlyQuest Bo5.</p>
+        </div>
+        <div class="scout-actions">
+          <button id="btn-test-ban-varus" class="btn-primary" type="button">Test: Ban Varus (Game 1)</button>
+          <button id="btn-hero-replay" class="btn-secondary" type="button">Replay C9 vs FLY Bo5</button>
+        </div>
+      </div>
+      <div id="scout-threats" class="scout-threats"></div>
     </section>
-    <div id="reliability-bins" class="rel-strip" aria-label="5-Bin Reliability Calibration"></div>
+
+    <!-- Collapsible Empirical Methodology & 4-Model Ablation Drawer -->
+    <details class="cal-drawer">
+      <summary class="cal-summary">
+        <span><strong>GRID Statistical Calibration &amp; 4-Model Ablation</strong> · 1,697 Pro Games (378 Held-Out) · Brier <strong id="cal-brier">0.2409</strong> · Accuracy <strong id="cal-acc">59.0%</strong> · SciPy L-BFGS-B</span>
+        <span class="tag tag-gold">Click to Inspect Methodology</span>
+      </summary>
+      <div class="cal-drawer-body">
+        <div class="cal-banner" aria-label="Official GRID Dataset Calibration">
+          <div class="cal-item"><span class="cal-k">Chronological Series Split</span><strong id="cal-games">1,697 GRID Games (378 Held-Out)</strong></div>
+          <div class="cal-item"><span class="cal-k">Held-Out Log-Loss</span><strong id="cal-logloss">0.6745 vs 0.6931</strong></div>
+          <div class="cal-item"><span class="cal-k">MLE Convergence</span><strong id="cal-opt">SciPy L-BFGS-B · 39 iters · |∇|=4.9e-7</strong></div>
+        </div>
+        <div id="ablation-strip" class="ablation-strip" aria-label="Honest 4-Model Ablation"></div>
+        <div id="reliability-bins" class="rel-strip" aria-label="5-Bin Reliability Calibration"></div>
+      </div>
+    </details>
     <div id="replay-banner" class="replay-banner" hidden></div>
 
     <!-- Top Telemetry Banner: Game WP + Bo5 Series DP EV + Current Step -->

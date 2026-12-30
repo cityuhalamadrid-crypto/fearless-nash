@@ -162,10 +162,10 @@ def split_by_series_chronological(games, train_ratio=0.8):
     return train_games, test_games
 
 
-def fit_lbfgs_bradley_terry(train_games, l2_team=10.0, l2_champ=24.0):
+def fit_lbfgs_bradley_terry(train_games, l2_team=10.0, l2_champ=24.0, include_champs=True):
     """Exact converged L-BFGS-B penalized logistic MLE."""
     teams = sorted({g["blue_team_id"] for g in train_games} | {g["red_team_id"] for g in train_games})
-    champs = sorted({c for g in train_games for c in g["blue_picks"] + g["red_picks"]})
+    champs = sorted({c for g in train_games for c in g["blue_picks"] + g["red_picks"]}) if include_champs else []
     t_idx = {t: i + 1 for i, t in enumerate(teams)}
     c_idx = {c: i + 1 + len(teams) for i, c in enumerate(champs)}
     dim = 1 + len(teams) + len(champs)
@@ -174,8 +174,8 @@ def fit_lbfgs_bradley_terry(train_games, l2_team=10.0, l2_champ=24.0):
     rows = []
     y = np.array([g["blue_won"] for g in train_games], dtype=np.float64)
     for g in train_games:
-        pos = [0, t_idx[g["blue_team_id"]]] + [c_idx[c] for c in g["blue_picks"]]
-        neg = [t_idx[g["red_team_id"]]] + [c_idx[c] for c in g["red_picks"]]
+        pos = [0, t_idx[g["blue_team_id"]]] + ([c_idx[c] for c in g["blue_picks"]] if include_champs else [])
+        neg = [t_idx[g["red_team_id"]]] + ([c_idx[c] for c in g["red_picks"]] if include_champs else [])
         rows.append((pos, neg))
 
     penalties = np.zeros(dim, dtype=np.float64)
@@ -323,6 +323,21 @@ def main():
     b_side, theta, team_w, train_diag = fit_lbfgs_bradley_terry(train_games)
     cal = evaluate_calibration(test_games, b_side, theta, team_w)
 
+    # Compute honest 4-model ablation on strict chronological series-clustered holdout split
+    # (1) Coin flip, (2) Side-only, (3) Team+Side, (4) Full Team+Side+Champions
+    b_side_only = float(np.log(max(1, sum(g["blue_won"] for g in train_games)) / max(1, sum(1 - g["blue_won"] for g in train_games))))
+    cal_side_only = evaluate_calibration(test_games, b_side_only, {}, {})
+    b_ts, _, tw_ts, _ = fit_lbfgs_bradley_terry(train_games, l2_team=10.0, include_champs=False)
+    cal_team_side = evaluate_calibration(test_games, b_ts, {}, tw_ts)
+
+    ablation_table = [
+        {"model": "50/50 Coin Flip", "brier": 0.2500, "logLoss": 0.6931, "accuracy": 0.5000},
+        {"model": "Blue-Side Bias Only", "brier": cal_side_only["brierScore"], "logLoss": cal_side_only["logLoss"], "accuracy": cal_side_only["accuracy"]},
+        {"model": "Team Strength + Side", "brier": cal_team_side["brierScore"], "logLoss": cal_team_side["logLoss"], "accuracy": cal_team_side["accuracy"]},
+        {"model": "Full Draft (Team + Side + 154 Champs)", "brier": cal["brierScore"], "logLoss": cal["logLoss"], "accuracy": cal["accuracy"]},
+    ]
+    cal["ablationTable"] = ablation_table
+
     # Full converged production fit
     b_side_full, theta_full, team_w_full, full_diag = fit_lbfgs_bradley_terry(games)
 
@@ -417,6 +432,53 @@ def main():
 
     historical_bo5 = extract_historical_cloud9_bo5(games, champ_set)
 
+    # Extract strictly PRE-SERIES opponent scouting tendencies for Cloud9 vs FlyQuest (#2796218)
+    # Zero hindsight leakage: only games strictly BEFORE historical_bo5["date"]!
+    scouting_brief = None
+    if historical_bo5:
+        cutoff_date = historical_bo5["date"]
+        opp_name = "FlyQuest"
+        c9_name = "Cloud9 Kia"
+        opp_g1_picks = Counter()
+        opp_g1_total = 0
+        opp_all_picks = Counter()
+        opp_all_total = 0
+        c9_pre_picks = Counter()
+        c9_pre_total = 0
+        for g in games:
+            if g["started_at"][:10] >= cutoff_date:
+                continue
+            for tname, picks in [(g["blue_team_name"], g["blue_picks"]), (g["red_team_name"], g["red_picks"])]:
+                if tname == opp_name:
+                    opp_all_total += 1
+                    for ch in picks:
+                        opp_all_picks[champ_to_id(ch)] += 1
+                    if g["game_number"] == 1:
+                        opp_g1_total += 1
+                        for ch in picks:
+                            opp_g1_picks[champ_to_id(ch)] += 1
+                elif tname == c9_name:
+                    c9_pre_total += 1
+                    for ch in picks:
+                        c9_pre_picks[champ_to_id(ch)] += 1
+
+        top_g1 = [
+            {"champId": cid, "picks": cnt, "total": opp_g1_total}
+            for cid, cnt in opp_g1_picks.most_common(5)
+        ]
+        scouting_brief = {
+            "matchup": f"{c9_name} vs {opp_name}",
+            "seriesId": historical_bo5["seriesId"],
+            "cutoffDate": cutoff_date,
+            "opponentName": opp_name,
+            "opponentGame1Total": opp_g1_total,
+            "opponentTotalPriorGames": opp_all_total,
+            "c9TotalPriorGames": c9_pre_total,
+            "topGame1Threats": top_g1,
+            "c9PriorPickCounts": dict(c9_pre_picks),
+            "oppPriorPickCounts": dict(opp_all_picks),
+        }
+
     # Export full team rating table + 5 held-out Python parity verification fixtures
     all_team_ratings = {f"grid_{tid}": round(val, 5) for tid, val in sorted(team_w_full.items())}
     parity_fixture = []
@@ -445,6 +507,7 @@ def main():
         "heldOutCalibration": cal,
         "holdoutParityFixture": parity_fixture,
         "historicalCloud9Bo5": historical_bo5,
+        "cloud9ScoutingBrief": scouting_brief,
         "champions": champions_out,
         "allTeamRatings": all_team_ratings,
         "synergies": [],

@@ -489,12 +489,14 @@ export function recommendDraftActions(state, topK = 6) {
 }
 
 /**
- * Coach Post-Mortem Counterfactual Analyzer:
- * Given a completed 5v5 draft, finds the single highest-impact legal 1-for-1 champion swap
- * for the specified side (respecting Fearless locks, bans, and exact 5-role bipartite matching).
+ * Historically Defensible Coach Post-Mortem Counterfactual Analyzer:
+ * Separates legal 1-for-1 champion swaps into:
+ *   1. `comfortSwap`: champions observed in the team's prior GRID history (`priorPickCounts[id] > 0` or signature pool)
+ *   2. `experimentalSwap`: highest modeled swap including unobserved champions (explicitly labeled as 0 prior games)
  */
-export function computeDraftCounterfactual(state, targetSide = "RED") {
+export function computeDraftCounterfactual(state, targetSide = "RED", priorPickCounts = null) {
   const picks = targetSide === "BLUE" ? state.bluePicks : state.redPicks;
+  const teamId = targetSide === "BLUE" ? state.blueTeamId : state.redTeamId;
   if (picks.length !== 5) return null;
 
   const baseEval = evaluateDraftState(state);
@@ -508,12 +510,15 @@ export function computeDraftCounterfactual(state, targetSide = "RED") {
   ]);
   const pool = CHAMPIONS.filter((c) => !unavailable.has(c.id));
 
-  let bestSwap = null;
+  let bestComfort = null;
+  let bestExperimental = null;
+
   for (let idx = 0; idx < picks.length; idx += 1) {
     const droppedId = picks[idx];
     const remaining4 = picks.filter((_, i) => i !== idx);
     for (const cand of pool) {
-      if (!canAssignRoles([...remaining4, cand.id])) continue;
+      const feasibleRoles = getFeasibleRolesForPick(remaining4, cand.id);
+      if (feasibleRoles.length === 0) continue;
       const altPicks = [...remaining4, cand.id];
       const altEval = evaluateDraftState({
         ...state,
@@ -521,21 +526,37 @@ export function computeDraftCounterfactual(state, targetSide = "RED") {
         redPicks: targetSide === "RED" ? altPicks : state.redPicks,
       });
       const altWP = targetSide === "BLUE" ? altEval.blueWinProb : altEval.redWinProb;
-      const swingPct = (altWP - baseSideWP) * 100;
-      if (!bestSwap || swingPct > bestSwap.swingPct) {
-        bestSwap = {
-          targetSide,
-          droppedId,
-          droppedName: CHAMPION_BY_ID[droppedId]?.name || droppedId,
-          addedId: cand.id,
-          addedName: cand.name,
-          addedRoles: cand.roles,
-          baseWP: Number((baseSideWP * 100).toFixed(1)),
-          altWP: Number((altWP * 100).toFixed(1)),
-          swingPct: Number(swingPct.toFixed(1)),
-        };
+      const swingPct = Number(((altWP - baseSideWP) * 100).toFixed(1));
+      const priorGames = priorPickCounts ? Number(priorPickCounts[cand.id] || 0) : null;
+      const hasRoleComfort =
+        priorGames !== null
+          ? priorGames > 0
+          : getTeamMastery(teamId, cand.id, feasibleRoles) > 0;
+
+      const entry = {
+        targetSide,
+        droppedId,
+        droppedName: CHAMPION_BY_ID[droppedId]?.name || droppedId,
+        addedId: cand.id,
+        addedName: cand.name,
+        addedRoles: feasibleRoles,
+        priorGames,
+        category: hasRoleComfort ? "COMFORT" : "EXPERIMENTAL",
+        baseWP: Number((baseSideWP * 100).toFixed(1)),
+        altWP: Number((altWP * 100).toFixed(1)),
+        swingPct,
+      };
+
+      if (hasRoleComfort) {
+        if (!bestComfort || entry.swingPct > bestComfort.swingPct) bestComfort = entry;
+      } else {
+        if (!bestExperimental || entry.swingPct > bestExperimental.swingPct) bestExperimental = entry;
       }
     }
   }
-  return bestSwap;
+
+  const primary = bestComfort || bestExperimental;
+  return primary
+    ? { ...primary, comfortSwap: bestComfort, experimentalSwap: bestExperimental }
+    : null;
 }
