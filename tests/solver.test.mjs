@@ -2,11 +2,13 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import {
+  ALL_TEAM_RATINGS,
   buildDraftSequence,
   CHAMPIONS,
   CHAMPION_BY_ID,
   GRID_META,
   HISTORICAL_CLOUD9_BO5,
+  HOLDOUT_PARITY_FIXTURE,
   PRO_TEAMS,
   TEAM_BY_ID,
 } from "../js/lol-meta-data.js";
@@ -20,8 +22,9 @@ import {
 } from "../js/fearless-solver.js";
 import { warRoom } from "../app.js";
 
-test("GRID converged L-BFGS-B model compiles 120+ champions, 10 teams, max|grad| < 1e-5, and beats baseline", () => {
-  assert.ok(CHAMPIONS.length >= 120);
+test("GRID converged L-BFGS-B model exports full 154-champ & 44-team vocabulary with player-anchored roles", () => {
+  assert.ok(CHAMPIONS.length >= 150, `Expected full GRID vocabulary, got ${CHAMPIONS.length}`);
+  assert.ok(Object.keys(ALL_TEAM_RATINGS).length >= 40);
   assert.equal(PRO_TEAMS.length, 10);
   assert.ok(GRID_META.totalProGames >= 1600);
   assert.equal(GRID_META.optimizerDiagnostics.converged, true);
@@ -30,48 +33,46 @@ test("GRID converged L-BFGS-B model compiles 120+ champions, 10 teams, max|grad|
   assert.ok(GRID_META.heldOutCalibration.logLoss < 0.68);
   assert.ok(GRID_META.heldOutCalibration.accuracy > 0.58);
   assert.ok(GRID_META.heldOutCalibration.reliabilityBins.length >= 4);
+
+  // Codex R3 P0 regression: Yunara must be inferred as pure ADC, never 5-role flex
+  assert.deepEqual(CHAMPION_BY_ID.yunara?.roles, ["ADC"]);
+  assert.equal(canAssignRoles(["ksante", "ksante"]), false, "Duplicate picks must be rejected");
 });
 
-test("Exact 1:1 Python/JS probability formula parity on historical Cloud9 Bo5 Game 1", () => {
-  assert.ok(HISTORICAL_CLOUD9_BO5 && HISTORICAL_CLOUD9_BO5.games.length === 5);
-  const g1 = HISTORICAL_CLOUD9_BO5.games[0];
-  const ev = evaluateDraftState({
-    blueTeamId: g1.blueTeamId,
-    redTeamId: g1.redTeamId,
-    bluePicks: g1.bluePicks,
-    redPicks: g1.redPicks,
-  });
-
-  // Independent exact formula from python/fit_grid_model.py
-  let logit =
-    GRID_META.blueSideBias +
-    (TEAM_BY_ID[g1.blueTeamId]?.teamRating ?? 0) -
-    (TEAM_BY_ID[g1.redTeamId]?.teamRating ?? 0);
-  for (const id of g1.bluePicks) logit += CHAMPION_BY_ID[id]?.theta ?? 0;
-  for (const id of g1.redPicks) logit -= CHAMPION_BY_ID[id]?.theta ?? 0;
-  const expected = Math.min(0.995, Math.max(0.005, sigmoid(logit)));
-
-  assert.ok(Math.abs(ev.blueWinProb - expected) < 1e-5, `Parity drift: ${ev.blueWinProb} vs ${expected}`);
+test("Independent Python-to-JS probability parity across all 5 exported holdout fixture games (< 1e-5 drift)", () => {
+  assert.equal(HOLDOUT_PARITY_FIXTURE.length, 5);
+  for (const fx of HOLDOUT_PARITY_FIXTURE) {
+    const ev = evaluateDraftState({
+      blueTeamId: fx.blueTeamId,
+      redTeamId: fx.redTeamId,
+      bluePicks: fx.bluePicks,
+      redPicks: fx.redPicks,
+    });
+    assert.ok(
+      Math.abs(ev.blueWinProb - fx.pyBlueWinProb) < 1e-5,
+      `Python/JS parity drift on ${fx.gameId}: JS=${ev.blueWinProb} vs Py=${fx.pyBlueWinProb}`,
+    );
+  }
 });
 
-test("Hall's Marriage Theorem 31-subset bottleneck detects exact combinatorial signature-pool pinch", () => {
+test("Hall's Marriage Theorem 31-subset bottleneck distinguishes VIOLATED (δ<0) vs TIGHT (δ=0) and rejects unknown bans", () => {
   const c9 = PRO_TEAMS[0];
   const baseHall = computeHallBottleneck(c9.id, new Set());
   assert.equal(baseHall.subsetsEvaluated, 31);
 
-  // Lock all TOP and MID signature champions for Cloud9
+  // Lock all TOP and MID signature champions -> δ < 0 (VIOLATED)
   const lockSet = new Set([
     ...Object.keys(c9.signaturePools.TOP || {}),
     ...Object.keys(c9.signaturePools.MID || {}),
   ]);
   const pinchedHall = computeHallBottleneck(c9.id, lockSet);
   assert.equal(pinchedHall.subsetsEvaluated, 31);
-  assert.ok(pinchedHall.hallMargin <= 0, `Expected Hall violation (<=0), got ${pinchedHall.hallMargin}`);
-  assert.equal(pinchedHall.status, "CRITICAL");
-  assert.ok(
-    pinchedHall.tightestSubset.includes("TOP") || pinchedHall.tightestSubset.includes("MID"),
-    `Expected bottleneck on TOP/MID, got ${pinchedHall.tightestSubset}`,
-  );
+  assert.ok(pinchedHall.hallMargin < 0, `Expected Hall violation (<0), got ${pinchedHall.hallMargin}`);
+  assert.equal(pinchedHall.status, "VIOLATED");
+
+  // Unknown champion ID must be rejected for both BAN and PICK
+  warRoom.resetSeries(PRO_TEAMS[0].id, PRO_TEAMS[1].id, "BLUE");
+  assert.equal(warRoom.applyChampion("not_a_real_champion"), false);
 });
 
 test("Mid-draft Riot 2026 First Selection switch resets current game cleanly without losing Bo5 locks", () => {

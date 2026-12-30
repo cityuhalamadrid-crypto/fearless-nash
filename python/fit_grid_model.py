@@ -61,6 +61,15 @@ def sigmoid(x: np.ndarray | float) -> np.ndarray | float:
     return 1.0 / (1.0 + np.exp(-np.clip(x, -30.0, 30.0)))
 
 
+ROLE_ANCHORS = {
+    "TOP": {"K'Sante", "Gnar", "Renekton", "Aatrox", "Jax", "Rumble", "Ambessa", "Sion", "Ornn", "Camille", "Jayce"},
+    "JGL": {"Vi", "Xin Zhao", "Sejuani", "Viego", "Lee Sin", "Skarner", "Nocturne", "Wukong", "Maokai", "Nidalee", "Jarvan IV"},
+    "MID": {"Azir", "Orianna", "Ahri", "Taliyah", "Viktor", "Syndra", "Sylas", "LeBlanc", "Yone", "Corki", "Hwei", "Aurora"},
+    "ADC": {"Kai'Sa", "Jinx", "Ezreal", "Varus", "Xayah", "Aphelios", "Miss Fortune", "Lucian", "Ashe", "Jhin", "Caitlyn", "Zeri", "Kalista", "Sivir", "Kog'Maw", "Yunara"},
+    "SUP": {"Rell", "Nautilus", "Rakan", "Alistar", "Braum", "Leona", "Renata Glasc", "Lulu", "Thresh", "Bard", "Poppy", "Tahm Kench"},
+}
+
+
 def load_lol_games(meta_dir: Path):
     games = {}
     with (meta_dir / "games.csv").open("r", encoding="utf-8") as fh:
@@ -88,8 +97,11 @@ def load_lol_games(meta_dir: Path):
                 "blue_won": 1 if row["winner_team_id"] == blue_id else 0,
                 "blue_picks": [],
                 "red_picks": [],
+                "blue_players": [],
+                "red_players": [],
             }
 
+    player_anchor_votes = defaultdict(Counter)
     with (meta_dir / "rosters.csv").open("r", encoding="utf-8") as fh:
         for row in csv.DictReader(fh):
             if row["title"] != "lol" or row["participation_status"] != "active":
@@ -98,19 +110,41 @@ def load_lol_games(meta_dir: Path):
             if not g:
                 continue
             ch = row["character_name"].strip()
+            pid = row["player_id"].strip()
             if not ch:
                 continue
             if row["side"] == "blue":
                 g["blue_picks"].append(ch)
+                g["blue_players"].append((pid, ch))
             elif row["side"] == "red":
                 g["red_picks"].append(ch)
+                g["red_players"].append((pid, ch))
+            for r, anchors in ROLE_ANCHORS.items():
+                if ch in anchors:
+                    player_anchor_votes[pid][r] += 1
+
+    # Infer each pro player's true primary role from anchor champions
+    player_role = {
+        pid: votes.most_common(1)[0][0]
+        for pid, votes in player_anchor_votes.items()
+        if votes
+    }
 
     valid = [
         g for g in games.values()
         if len(g["blue_picks"]) == 5 and len(g["red_picks"]) == 5
     ]
+    # Second pass: resolve any remaining player via 4-of-5 roster elimination
+    for g in valid:
+        for roster in (g["blue_players"], g["red_players"]):
+            known = {player_role[pid] for pid, _ in roster if pid in player_role}
+            unknown = [pid for pid, _ in roster if pid not in player_role]
+            if len(unknown) == 1 and len(known) == 4:
+                missing_role = (set(ROLES) - known).pop()
+                player_role[unknown[0]] = missing_role
+
     valid.sort(key=lambda x: (x["started_at"], x["series_id"], x["game_number"]))
-    return valid
+    return valid, player_role
 
 
 def split_by_series_chronological(games, train_ratio=0.8):
@@ -279,10 +313,11 @@ def extract_historical_cloud9_bo5(games, champ_set):
 
 
 def main():
-    meta_dir = Path("/Users/andy/.gemini/antigravity/scratch/devpost/cloud9-jetbrains/_grid_starter/meta")
-    out_js = Path("/Users/andy/.gemini/antigravity/scratch/devpost/cloud9-jetbrains/fearless-nash/js/grid-empirical-model.js")
+    script_dir = Path(__file__).resolve().parent
+    meta_dir = script_dir.parent.parent / "_grid_starter" / "meta"
+    out_js = script_dir.parent / "js" / "grid-empirical-model.js"
 
-    games = load_lol_games(meta_dir)
+    games, player_role = load_lol_games(meta_dir)
     train_games, test_games = split_by_series_chronological(games, 0.8)
 
     b_side, theta, team_w, train_diag = fit_lbfgs_bradley_terry(train_games)
@@ -305,12 +340,12 @@ def main():
         team_names[g["blue_team_id"]] = g["blue_team_name"]
         team_names[g["red_team_id"]] = g["red_team_name"]
 
-        for side_picks, tid, won in [
-            (g["blue_picks"], g["blue_team_id"], g["blue_won"] == 1),
-            (g["red_picks"], g["red_team_id"], g["blue_won"] == 0),
+        for roster, tid, won in [
+            (g["blue_players"], g["blue_team_id"], g["blue_won"] == 1),
+            (g["red_players"], g["red_team_id"], g["blue_won"] == 0),
         ]:
-            for idx, ch in enumerate(side_picks):
-                role = ROLES[idx]
+            for idx, (pid, ch) in enumerate(roster):
+                role = player_role.get(pid, ROLES[idx])
                 champ_role_counts[ch][role] += 1
                 champ_games[ch] += 1
                 if won:
@@ -319,24 +354,15 @@ def main():
                 if won:
                     team_role_champ_wins[tid][role][ch] += 1
 
-    top_champs = [c for c, _ in champ_games.most_common(120)]
-    champ_set = set(top_champs)
-
-    # Ensure every champion played in the extracted historical Cloud9 Bo5 is included
-    prelim_bo5 = extract_historical_cloud9_bo5(games, set(champ_games.keys()))
-    if prelim_bo5:
-        for g in games:
-            if g["series_id"] == prelim_bo5["seriesId"]:
-                for ch in g["blue_picks"] + g["red_picks"]:
-                    if ch not in champ_set:
-                        top_champs.append(ch)
-                        champ_set.add(ch)
+    # Export ALL champions seen in GRID so 100% of holdout drafts are representable with zero vocabulary truncation
+    all_champs = [c for c, _ in champ_games.most_common()]
+    champ_set = set(all_champs)
 
     champions_out = []
-    for name in top_champs:
+    for name in all_champs:
         rc = champ_role_counts[name]
         total_c = sum(rc.values())
-        roles = [r for r, cnt in rc.most_common() if cnt / total_c >= 0.14]
+        roles = [r for r, cnt in rc.most_common() if cnt / total_c >= 0.16]
         if not roles:
             roles = [rc.most_common(1)[0][0]]
         champions_out.append({
@@ -391,6 +417,24 @@ def main():
 
     historical_bo5 = extract_historical_cloud9_bo5(games, champ_set)
 
+    # Export full team rating table + 5 held-out Python parity verification fixtures
+    all_team_ratings = {f"grid_{tid}": round(val, 5) for tid, val in sorted(team_w_full.items())}
+    parity_fixture = []
+    for g in test_games[:5]:
+        logit = b_side_full + team_w_full.get(g["blue_team_id"], 0.0) - team_w_full.get(g["red_team_id"], 0.0)
+        for ch in g["blue_picks"]:
+            logit += theta_full.get(ch, 0.0)
+        for ch in g["red_picks"]:
+            logit -= theta_full.get(ch, 0.0)
+        parity_fixture.append({
+            "gameId": g["game_id"],
+            "blueTeamId": f"grid_{g['blue_team_id']}",
+            "redTeamId": f"grid_{g['red_team_id']}",
+            "bluePicks": [champ_to_id(c) for c in g["blue_picks"]],
+            "redPicks": [champ_to_id(c) for c in g["red_picks"]],
+            "pyBlueWinProb": round(float(np.clip(sigmoid(logit), 0.005, 0.995)), 6),
+        })
+
     model_blob = {
         "source": "Official Cloud9 x JetBrains GRID Dataset (stl-hackathon-2026-grid-starter)",
         "ddragonVersion": "16.24.1",
@@ -399,8 +443,10 @@ def main():
         "blueSideBias": round(b_side_full, 5),
         "optimizerDiagnostics": full_diag,
         "heldOutCalibration": cal,
+        "holdoutParityFixture": parity_fixture,
         "historicalCloud9Bo5": historical_bo5,
         "champions": champions_out,
+        "allTeamRatings": all_team_ratings,
         "synergies": [],
         "counters": [],
         "teams": teams_out,

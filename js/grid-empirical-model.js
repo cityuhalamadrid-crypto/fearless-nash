@@ -56,6 +56,108 @@ export const GRID_EMPIRICAL_MODEL = {
       }
     ]
   },
+  "holdoutParityFixture": [
+    {
+      "gameId": "27d2d4ed-ee1e-4e22-9922-af1ddb0e4a9a",
+      "blueTeamId": "grid_48007",
+      "redTeamId": "grid_47376",
+      "bluePicks": [
+        "pantheon",
+        "kai_sa",
+        "k_sante",
+        "galio",
+        "nautilus"
+      ],
+      "redPicks": [
+        "yunara",
+        "orianna",
+        "rumble",
+        "poppy",
+        "alistar"
+      ],
+      "pyBlueWinProb": 0.224359
+    },
+    {
+      "gameId": "6c529515-06cd-48f6-88d0-684b9b398a59",
+      "blueTeamId": "grid_353",
+      "redTeamId": "grid_53168",
+      "bluePicks": [
+        "ryze",
+        "yone",
+        "vi",
+        "yunara",
+        "taric"
+      ],
+      "redPicks": [
+        "azir",
+        "corki",
+        "jarvan_iv",
+        "rumble",
+        "rakan"
+      ],
+      "pyBlueWinProb": 0.436153
+    },
+    {
+      "gameId": "dd83f874-c107-4021-b1ad-74414127dbd4",
+      "blueTeamId": "grid_54398",
+      "redTeamId": "grid_55749",
+      "bluePicks": [
+        "aurelion_sol",
+        "caitlyn",
+        "k_sante",
+        "karma",
+        "pantheon"
+      ],
+      "redPicks": [
+        "ryze",
+        "xin_zhao",
+        "jhin",
+        "rumble",
+        "bard"
+      ],
+      "pyBlueWinProb": 0.547554
+    },
+    {
+      "gameId": "06f82b7d-5f8e-4ca6-83a3-d2d8d0cdfdba",
+      "blueTeamId": "grid_47380",
+      "redTeamId": "grid_47370",
+      "bluePicks": [
+        "alistar",
+        "azir",
+        "xin_zhao",
+        "k_sante",
+        "sivir"
+      ],
+      "redPicks": [
+        "yone",
+        "vi",
+        "rumble",
+        "corki",
+        "bard"
+      ],
+      "pyBlueWinProb": 0.695344
+    },
+    {
+      "gameId": "b4c54849-bb85-4991-85fe-c5b1b1875ab1",
+      "blueTeamId": "grid_53165",
+      "redTeamId": "grid_52661",
+      "bluePicks": [
+        "alistar",
+        "jayce",
+        "rumble",
+        "varus",
+        "galio"
+      ],
+      "redPicks": [
+        "orianna",
+        "sivir",
+        "rakan",
+        "nocturne",
+        "k_sante"
+      ],
+      "pyBlueWinProb": 0.74212
+    }
+  ],
   "historicalCloud9Bo5": {
     "seriesId": "2796218",
     "date": "2025-06-07",
@@ -181,10 +283,9 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Xin Zhao",
       "ddKey": "XinZhao",
       "roles": [
-        "JGL",
-        "MID"
+        "JGL"
       ],
-      "flex": true,
+      "flex": false,
       "theta": 0.00398,
       "gamesPlayed": 487,
       "winRate": 0.5031
@@ -194,11 +295,9 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Rumble",
       "ddKey": "Rumble",
       "roles": [
-        "TOP",
-        "ADC",
-        "MID"
+        "TOP"
       ],
-      "flex": true,
+      "flex": false,
       "theta": 0.10607,
       "gamesPlayed": 467,
       "winRate": 0.5353
@@ -208,10 +307,9 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Ezreal",
       "ddKey": "Ezreal",
       "roles": [
-        "ADC",
-        "JGL"
+        "ADC"
       ],
-      "flex": true,
+      "flex": false,
       "theta": 0.04048,
       "gamesPlayed": 413,
       "winRate": 0.5012
@@ -222,8 +320,7 @@ export const GRID_EMPIRICAL_MODEL = {
       "ddKey": "Corki",
       "roles": [
         "ADC",
-        "MID",
-        "JGL"
+        "MID"
       ],
       "flex": true,
       "theta": -0.23291,
@@ -235,10 +332,9 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Azir",
       "ddKey": "Azir",
       "roles": [
-        "MID",
-        "TOP"
+        "MID"
       ],
-      "flex": true,
+      "flex": false,
       "theta": -0.03083,
       "gamesPlayed": 394,
       "winRate": 0.4797
@@ -284,10 +380,9 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Ambessa",
       "ddKey": "Ambessa",
       "roles": [
-        "TOP",
-        "ADC"
+        "TOP"
       ],
-      "flex": true,
+      "flex": false,
       "theta": 0.01479,
       "gamesPlayed": 370,
       "winRate": 0.4838
@@ -297,10 +392,9 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Taliyah",
       "ddKey": "Taliyah",
       "roles": [
-        "MID",
-        "SUP"
+        "MID"
       ],
-      "flex": true,
+      "flex": false,
       "theta": 0.21401,
       "gamesPlayed": 368,
       "winRate": 0.5679
@@ -358,12 +452,9 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Ryze",
       "ddKey": "Ryze",
       "roles": [
-        "MID",
-        "SUP",
-        "TOP",
-        "JGL"
+        "MID"
       ],
-      "flex": true,
+      "flex": false,
       "theta": 0.04969,
       "gamesPlayed": 308,
       "winRate": 0.4968
@@ -373,10 +464,9 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "K'Sante",
       "ddKey": "KSante",
       "roles": [
-        "TOP",
-        "ADC"
+        "TOP"
       ],
-      "flex": true,
+      "flex": false,
       "theta": -0.17708,
       "gamesPlayed": 304,
       "winRate": 0.4441
@@ -398,10 +488,9 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Sion",
       "ddKey": "Sion",
       "roles": [
-        "TOP",
-        "ADC"
+        "TOP"
       ],
-      "flex": true,
+      "flex": false,
       "theta": -0.04817,
       "gamesPlayed": 295,
       "winRate": 0.4814
@@ -448,10 +537,9 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Jayce",
       "ddKey": "Jayce",
       "roles": [
-        "TOP",
-        "MID"
+        "TOP"
       ],
-      "flex": true,
+      "flex": false,
       "theta": -0.18177,
       "gamesPlayed": 272,
       "winRate": 0.4485
@@ -461,10 +549,9 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Ahri",
       "ddKey": "Ahri",
       "roles": [
-        "MID",
-        "JGL"
+        "MID"
       ],
-      "flex": true,
+      "flex": false,
       "theta": -0.10767,
       "gamesPlayed": 265,
       "winRate": 0.4528
@@ -474,11 +561,9 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Jhin",
       "ddKey": "Jhin",
       "roles": [
-        "ADC",
-        "SUP",
-        "JGL"
+        "ADC"
       ],
-      "flex": true,
+      "flex": false,
       "theta": -0.23227,
       "gamesPlayed": 264,
       "winRate": 0.4356
@@ -488,10 +573,9 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Neeko",
       "ddKey": "Neeko",
       "roles": [
-        "SUP",
-        "MID"
+        "SUP"
       ],
-      "flex": true,
+      "flex": false,
       "theta": 0.06594,
       "gamesPlayed": 264,
       "winRate": 0.5341
@@ -501,10 +585,9 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Viktor",
       "ddKey": "Viktor",
       "roles": [
-        "MID",
-        "SUP"
+        "MID"
       ],
-      "flex": true,
+      "flex": false,
       "theta": -0.16528,
       "gamesPlayed": 262,
       "winRate": 0.4466
@@ -514,11 +597,9 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Orianna",
       "ddKey": "Orianna",
       "roles": [
-        "MID",
-        "SUP",
-        "TOP"
+        "MID"
       ],
-      "flex": true,
+      "flex": false,
       "theta": 0.07642,
       "gamesPlayed": 248,
       "winRate": 0.5282
@@ -528,10 +609,9 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Renekton",
       "ddKey": "Renekton",
       "roles": [
-        "TOP",
-        "ADC"
+        "TOP"
       ],
-      "flex": true,
+      "flex": false,
       "theta": 0.08584,
       "gamesPlayed": 232,
       "winRate": 0.5431
@@ -602,10 +682,9 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Skarner",
       "ddKey": "Skarner",
       "roles": [
-        "JGL",
-        "MID"
+        "JGL"
       ],
-      "flex": true,
+      "flex": false,
       "theta": -0.13114,
       "gamesPlayed": 214,
       "winRate": 0.4579
@@ -616,9 +695,7 @@ export const GRID_EMPIRICAL_MODEL = {
       "ddKey": "Galio",
       "roles": [
         "MID",
-        "TOP",
-        "SUP",
-        "ADC"
+        "TOP"
       ],
       "flex": true,
       "theta": -0.15366,
@@ -630,12 +707,9 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Jarvan IV",
       "ddKey": "JarvanIV",
       "roles": [
-        "JGL",
-        "MID",
-        "TOP",
-        "ADC"
+        "JGL"
       ],
-      "flex": true,
+      "flex": false,
       "theta": -0.0102,
       "gamesPlayed": 206,
       "winRate": 0.5049
@@ -645,10 +719,9 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Gnar",
       "ddKey": "Gnar",
       "roles": [
-        "TOP",
-        "ADC"
+        "TOP"
       ],
-      "flex": true,
+      "flex": false,
       "theta": 0.09629,
       "gamesPlayed": 205,
       "winRate": 0.5366
@@ -658,12 +731,9 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Bard",
       "ddKey": "Bard",
       "roles": [
-        "SUP",
-        "ADC",
-        "MID",
-        "TOP"
+        "SUP"
       ],
-      "flex": true,
+      "flex": false,
       "theta": -0.02405,
       "gamesPlayed": 203,
       "winRate": 0.4828
@@ -673,12 +743,9 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Lucian",
       "ddKey": "Lucian",
       "roles": [
-        "ADC",
-        "JGL",
-        "MID",
-        "SUP"
+        "ADC"
       ],
-      "flex": true,
+      "flex": false,
       "theta": -0.08403,
       "gamesPlayed": 200,
       "winRate": 0.45
@@ -700,10 +767,9 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Ashe",
       "ddKey": "Ashe",
       "roles": [
-        "ADC",
-        "JGL"
+        "ADC"
       ],
-      "flex": true,
+      "flex": false,
       "theta": 0.13142,
       "gamesPlayed": 187,
       "winRate": 0.5561
@@ -713,10 +779,9 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Xayah",
       "ddKey": "Xayah",
       "roles": [
-        "ADC",
-        "JGL"
+        "ADC"
       ],
-      "flex": true,
+      "flex": false,
       "theta": 0.08774,
       "gamesPlayed": 180,
       "winRate": 0.5667
@@ -726,13 +791,9 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Yunara",
       "ddKey": "Yunara",
       "roles": [
-        "JGL",
-        "TOP",
-        "ADC",
-        "SUP",
-        "MID"
+        "ADC"
       ],
-      "flex": true,
+      "flex": false,
       "theta": 0.02401,
       "gamesPlayed": 175,
       "winRate": 0.52
@@ -742,12 +803,9 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Annie",
       "ddKey": "Annie",
       "roles": [
-        "MID",
-        "SUP",
-        "TOP",
-        "JGL"
+        "MID"
       ],
-      "flex": true,
+      "flex": false,
       "theta": -0.01655,
       "gamesPlayed": 165,
       "winRate": 0.503
@@ -757,10 +815,9 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Maokai",
       "ddKey": "Maokai",
       "roles": [
-        "JGL",
-        "MID"
+        "JGL"
       ],
-      "flex": true,
+      "flex": false,
       "theta": 0.14513,
       "gamesPlayed": 161,
       "winRate": 0.5652
@@ -770,10 +827,9 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Jax",
       "ddKey": "Jax",
       "roles": [
-        "TOP",
-        "ADC"
+        "TOP"
       ],
-      "flex": true,
+      "flex": false,
       "theta": 0.08968,
       "gamesPlayed": 158,
       "winRate": 0.538
@@ -784,8 +840,7 @@ export const GRID_EMPIRICAL_MODEL = {
       "ddKey": "Aatrox",
       "roles": [
         "TOP",
-        "JGL",
-        "MID"
+        "JGL"
       ],
       "flex": true,
       "theta": -0.01225,
@@ -797,12 +852,9 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Sivir",
       "ddKey": "Sivir",
       "roles": [
-        "ADC",
-        "SUP",
-        "JGL",
-        "TOP"
+        "ADC"
       ],
-      "flex": true,
+      "flex": false,
       "theta": 0.10527,
       "gamesPlayed": 156,
       "winRate": 0.5513
@@ -812,12 +864,9 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Trundle",
       "ddKey": "Trundle",
       "roles": [
-        "JGL",
-        "TOP",
-        "ADC",
-        "MID"
+        "JGL"
       ],
-      "flex": true,
+      "flex": false,
       "theta": -0.01526,
       "gamesPlayed": 151,
       "winRate": 0.457
@@ -827,12 +876,9 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Nocturne",
       "ddKey": "Nocturne",
       "roles": [
-        "JGL",
-        "ADC",
-        "MID",
-        "TOP"
+        "JGL"
       ],
-      "flex": true,
+      "flex": false,
       "theta": -0.13426,
       "gamesPlayed": 149,
       "winRate": 0.4497
@@ -866,11 +912,9 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Lulu",
       "ddKey": "Lulu",
       "roles": [
-        "SUP",
-        "TOP",
-        "ADC"
+        "SUP"
       ],
-      "flex": true,
+      "flex": false,
       "theta": -0.09127,
       "gamesPlayed": 138,
       "winRate": 0.4855
@@ -880,12 +924,9 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Karma",
       "ddKey": "Karma",
       "roles": [
-        "SUP",
-        "MID",
-        "TOP",
-        "ADC"
+        "SUP"
       ],
-      "flex": true,
+      "flex": false,
       "theta": -0.0691,
       "gamesPlayed": 135,
       "winRate": 0.4667
@@ -895,12 +936,9 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Nami",
       "ddKey": "Nami",
       "roles": [
-        "SUP",
-        "ADC",
-        "TOP",
-        "MID"
+        "SUP"
       ],
-      "flex": true,
+      "flex": false,
       "theta": 0.08623,
       "gamesPlayed": 124,
       "winRate": 0.5
@@ -934,11 +972,9 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Caitlyn",
       "ddKey": "Caitlyn",
       "roles": [
-        "ADC",
-        "JGL",
-        "MID"
+        "ADC"
       ],
-      "flex": true,
+      "flex": false,
       "theta": 0.14848,
       "gamesPlayed": 116,
       "winRate": 0.5776
@@ -948,11 +984,9 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Akali",
       "ddKey": "Akali",
       "roles": [
-        "MID",
-        "SUP",
-        "TOP"
+        "MID"
       ],
-      "flex": true,
+      "flex": false,
       "theta": -0.10944,
       "gamesPlayed": 115,
       "winRate": 0.4348
@@ -962,10 +996,9 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Ornn",
       "ddKey": "Ornn",
       "roles": [
-        "TOP",
-        "ADC"
+        "TOP"
       ],
-      "flex": true,
+      "flex": false,
       "theta": 0.09097,
       "gamesPlayed": 100,
       "winRate": 0.54
@@ -987,10 +1020,9 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Yorick",
       "ddKey": "Yorick",
       "roles": [
-        "TOP",
-        "ADC"
+        "TOP"
       ],
-      "flex": true,
+      "flex": false,
       "theta": -0.14436,
       "gamesPlayed": 97,
       "winRate": 0.4021
@@ -1000,11 +1032,9 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Seraphine",
       "ddKey": "Seraphine",
       "roles": [
-        "SUP",
-        "ADC",
-        "TOP"
+        "SUP"
       ],
-      "flex": true,
+      "flex": false,
       "theta": 0.02869,
       "gamesPlayed": 91,
       "winRate": 0.5604
@@ -1014,12 +1044,9 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Senna",
       "ddKey": "Senna",
       "roles": [
-        "ADC",
-        "SUP",
-        "JGL",
-        "MID"
+        "ADC"
       ],
-      "flex": true,
+      "flex": false,
       "theta": 0.06289,
       "gamesPlayed": 91,
       "winRate": 0.5495
@@ -1030,8 +1057,6 @@ export const GRID_EMPIRICAL_MODEL = {
       "ddKey": "Ziggs",
       "roles": [
         "ADC",
-        "TOP",
-        "JGL",
         "MID"
       ],
       "flex": true,
@@ -1057,12 +1082,9 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Cassiopeia",
       "ddKey": "Cassiopeia",
       "roles": [
-        "TOP",
-        "MID",
-        "SUP",
-        "JGL"
+        "MID"
       ],
-      "flex": true,
+      "flex": false,
       "theta": -0.02336,
       "gamesPlayed": 77,
       "winRate": 0.4935
@@ -1072,11 +1094,9 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Lee Sin",
       "ddKey": "LeeSin",
       "roles": [
-        "JGL",
-        "TOP",
-        "MID"
+        "JGL"
       ],
-      "flex": true,
+      "flex": false,
       "theta": -0.02569,
       "gamesPlayed": 69,
       "winRate": 0.5072
@@ -1086,12 +1106,9 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Aphelios",
       "ddKey": "Aphelios",
       "roles": [
-        "JGL",
-        "ADC",
-        "TOP",
-        "MID"
+        "ADC"
       ],
-      "flex": true,
+      "flex": false,
       "theta": -0.082,
       "gamesPlayed": 67,
       "winRate": 0.4328
@@ -1102,8 +1119,7 @@ export const GRID_EMPIRICAL_MODEL = {
       "ddKey": "Gragas",
       "roles": [
         "TOP",
-        "SUP",
-        "ADC"
+        "SUP"
       ],
       "flex": true,
       "theta": -0.01881,
@@ -1127,9 +1143,8 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Anivia",
       "ddKey": "Anivia",
       "roles": [
-        "TOP",
-        "SUP",
-        "ADC"
+        "MID",
+        "TOP"
       ],
       "flex": true,
       "theta": 0.12255,
@@ -1153,10 +1168,9 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Hwei",
       "ddKey": "Hwei",
       "roles": [
-        "MID",
-        "SUP"
+        "MID"
       ],
-      "flex": true,
+      "flex": false,
       "theta": -0.10307,
       "gamesPlayed": 58,
       "winRate": 0.4655
@@ -1166,10 +1180,9 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Viego",
       "ddKey": "Viego",
       "roles": [
-        "JGL",
-        "ADC"
+        "JGL"
       ],
-      "flex": true,
+      "flex": false,
       "theta": -0.15497,
       "gamesPlayed": 57,
       "winRate": 0.4211
@@ -1191,11 +1204,9 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Jinx",
       "ddKey": "Jinx",
       "roles": [
-        "ADC",
-        "SUP",
-        "TOP"
+        "ADC"
       ],
-      "flex": true,
+      "flex": false,
       "theta": 0.02689,
       "gamesPlayed": 56,
       "winRate": 0.4821
@@ -1205,11 +1216,9 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Milio",
       "ddKey": "Milio",
       "roles": [
-        "SUP",
-        "ADC",
-        "MID"
+        "SUP"
       ],
-      "flex": true,
+      "flex": false,
       "theta": -0.05267,
       "gamesPlayed": 55,
       "winRate": 0.4
@@ -1244,10 +1253,9 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Dr. Mundo",
       "ddKey": "DrMundo",
       "roles": [
-        "JGL",
-        "MID"
+        "JGL"
       ],
-      "flex": true,
+      "flex": false,
       "theta": 0.05928,
       "gamesPlayed": 48,
       "winRate": 0.5208
@@ -1257,10 +1265,8 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Smolder",
       "ddKey": "Smolder",
       "roles": [
-        "MID",
-        "SUP",
         "ADC",
-        "JGL"
+        "MID"
       ],
       "flex": true,
       "theta": -0.18252,
@@ -1272,11 +1278,9 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Syndra",
       "ddKey": "Syndra",
       "roles": [
-        "SUP",
-        "MID",
-        "TOP"
+        "MID"
       ],
-      "flex": true,
+      "flex": false,
       "theta": 0.01074,
       "gamesPlayed": 42,
       "winRate": 0.5238
@@ -1287,7 +1291,6 @@ export const GRID_EMPIRICAL_MODEL = {
       "ddKey": "Shen",
       "roles": [
         "SUP",
-        "ADC",
         "TOP"
       ],
       "flex": true,
@@ -1300,12 +1303,9 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Twisted Fate",
       "ddKey": "TwistedFate",
       "roles": [
-        "SUP",
-        "MID",
-        "TOP",
-        "ADC"
+        "MID"
       ],
-      "flex": true,
+      "flex": false,
       "theta": -0.03806,
       "gamesPlayed": 40,
       "winRate": 0.475
@@ -1315,10 +1315,9 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Cho'Gath",
       "ddKey": "Chogath",
       "roles": [
-        "TOP",
-        "ADC"
+        "TOP"
       ],
-      "flex": true,
+      "flex": false,
       "theta": 0.05897,
       "gamesPlayed": 38,
       "winRate": 0.5263
@@ -1340,10 +1339,9 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Blitzcrank",
       "ddKey": "Blitzcrank",
       "roles": [
-        "SUP",
-        "MID"
+        "SUP"
       ],
-      "flex": true,
+      "flex": false,
       "theta": 0.00406,
       "gamesPlayed": 32,
       "winRate": 0.5312
@@ -1353,8 +1351,6 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Zaahen",
       "ddKey": "Zaahen",
       "roles": [
-        "ADC",
-        "MID",
         "TOP",
         "JGL"
       ],
@@ -1369,8 +1365,7 @@ export const GRID_EMPIRICAL_MODEL = {
       "ddKey": "Olaf",
       "roles": [
         "TOP",
-        "MID",
-        "ADC"
+        "JGL"
       ],
       "flex": true,
       "theta": 0.03926,
@@ -1382,11 +1377,9 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "LeBlanc",
       "ddKey": "Leblanc",
       "roles": [
-        "TOP",
-        "MID",
-        "JGL"
+        "MID"
       ],
-      "flex": true,
+      "flex": false,
       "theta": -0.06115,
       "gamesPlayed": 30,
       "winRate": 0.4667
@@ -1397,7 +1390,6 @@ export const GRID_EMPIRICAL_MODEL = {
       "ddKey": "Mel",
       "roles": [
         "MID",
-        "JGL",
         "ADC"
       ],
       "flex": true,
@@ -1410,10 +1402,9 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Kennen",
       "ddKey": "Kennen",
       "roles": [
-        "TOP",
-        "ADC"
+        "TOP"
       ],
-      "flex": true,
+      "flex": false,
       "theta": 0.03656,
       "gamesPlayed": 22,
       "winRate": 0.5455
@@ -1423,11 +1414,9 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Thresh",
       "ddKey": "Thresh",
       "roles": [
-        "SUP",
-        "MID",
-        "ADC"
+        "SUP"
       ],
-      "flex": true,
+      "flex": false,
       "theta": -0.071,
       "gamesPlayed": 21,
       "winRate": 0.381
@@ -1437,10 +1426,8 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Rek'Sai",
       "ddKey": "RekSai",
       "roles": [
-        "MID",
-        "SUP",
-        "ADC",
-        "TOP"
+        "TOP",
+        "JGL"
       ],
       "flex": true,
       "theta": 0.01962,
@@ -1452,7 +1439,6 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Yasuo",
       "ddKey": "Yasuo",
       "roles": [
-        "ADC",
         "TOP",
         "MID"
       ],
@@ -1466,11 +1452,9 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Pyke",
       "ddKey": "Pyke",
       "roles": [
-        "SUP",
-        "MID",
-        "JGL"
+        "SUP"
       ],
-      "flex": true,
+      "flex": false,
       "theta": 0.08434,
       "gamesPlayed": 19,
       "winRate": 0.5789
@@ -1480,10 +1464,9 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Qiyana",
       "ddKey": "Qiyana",
       "roles": [
-        "JGL",
-        "TOP"
+        "JGL"
       ],
-      "flex": true,
+      "flex": false,
       "theta": -0.031,
       "gamesPlayed": 19,
       "winRate": 0.4737
@@ -1505,9 +1488,8 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Volibear",
       "ddKey": "Volibear",
       "roles": [
-        "ADC",
-        "TOP",
-        "MID"
+        "JGL",
+        "TOP"
       ],
       "flex": true,
       "theta": 0.01947,
@@ -1519,8 +1501,8 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Zed",
       "ddKey": "Zed",
       "roles": [
-        "TOP",
-        "JGL"
+        "JGL",
+        "MID"
       ],
       "flex": true,
       "theta": 0.04721,
@@ -1532,8 +1514,8 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Vayne",
       "ddKey": "Vayne",
       "roles": [
-        "MID",
-        "SUP"
+        "TOP",
+        "ADC"
       ],
       "flex": true,
       "theta": 0.01692,
@@ -1546,7 +1528,7 @@ export const GRID_EMPIRICAL_MODEL = {
       "ddKey": "Malphite",
       "roles": [
         "JGL",
-        "ADC"
+        "TOP"
       ],
       "flex": true,
       "theta": -0.06698,
@@ -1558,10 +1540,9 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Tahm Kench",
       "ddKey": "TahmKench",
       "roles": [
-        "SUP",
-        "MID"
+        "SUP"
       ],
-      "flex": true,
+      "flex": false,
       "theta": -0.04793,
       "gamesPlayed": 14,
       "winRate": 0.3571
@@ -1571,12 +1552,9 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Zoe",
       "ddKey": "Zoe",
       "roles": [
-        "MID",
-        "TOP",
-        "JGL",
-        "ADC"
+        "MID"
       ],
-      "flex": true,
+      "flex": false,
       "theta": 0.05835,
       "gamesPlayed": 14,
       "winRate": 0.5714
@@ -1586,12 +1564,9 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Kled",
       "ddKey": "Kled",
       "roles": [
-        "ADC",
-        "MID",
-        "JGL",
         "TOP"
       ],
-      "flex": true,
+      "flex": false,
       "theta": 0.0495,
       "gamesPlayed": 14,
       "winRate": 0.5714
@@ -1601,10 +1576,9 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Aurelion Sol",
       "ddKey": "AurelionSol",
       "roles": [
-        "MID",
-        "TOP"
+        "MID"
       ],
-      "flex": true,
+      "flex": false,
       "theta": 0.10383,
       "gamesPlayed": 13,
       "winRate": 0.6923
@@ -1626,9 +1600,8 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Swain",
       "ddKey": "Swain",
       "roles": [
-        "TOP",
         "MID",
-        "ADC"
+        "TOP"
       ],
       "flex": true,
       "theta": 0.02251,
@@ -1664,8 +1637,8 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Irelia",
       "ddKey": "Irelia",
       "roles": [
-        "JGL",
-        "SUP"
+        "TOP",
+        "MID"
       ],
       "flex": true,
       "theta": 0.01505,
@@ -1677,9 +1650,8 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Sett",
       "ddKey": "Sett",
       "roles": [
-        "MID",
-        "SUP",
-        "ADC"
+        "TOP",
+        "MID"
       ],
       "flex": true,
       "theta": 0.08271,
@@ -1691,10 +1663,9 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Garen",
       "ddKey": "Garen",
       "roles": [
-        "TOP",
-        "SUP"
+        "TOP"
       ],
-      "flex": true,
+      "flex": false,
       "theta": -0.01928,
       "gamesPlayed": 8,
       "winRate": 0.375
@@ -1704,11 +1675,9 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Lissandra",
       "ddKey": "Lissandra",
       "roles": [
-        "JGL",
-        "ADC",
-        "SUP"
+        "MID"
       ],
-      "flex": true,
+      "flex": false,
       "theta": 0.06118,
       "gamesPlayed": 8,
       "winRate": 0.625
@@ -1718,9 +1687,8 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Shyvana",
       "ddKey": "Shyvana",
       "roles": [
-        "ADC",
-        "TOP",
-        "MID"
+        "JGL",
+        "TOP"
       ],
       "flex": true,
       "theta": -0.01064,
@@ -1732,10 +1700,9 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Xerath",
       "ddKey": "Xerath",
       "roles": [
-        "MID",
-        "SUP"
+        "MID"
       ],
-      "flex": true,
+      "flex": false,
       "theta": -0.01399,
       "gamesPlayed": 7,
       "winRate": 0.4286
@@ -1745,10 +1712,9 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Urgot",
       "ddKey": "Urgot",
       "roles": [
-        "TOP",
-        "ADC"
+        "TOP"
       ],
-      "flex": true,
+      "flex": false,
       "theta": -0.08009,
       "gamesPlayed": 7,
       "winRate": 0.2857
@@ -1770,31 +1736,477 @@ export const GRID_EMPIRICAL_MODEL = {
       "name": "Locke",
       "ddKey": "Locke",
       "roles": [
-        "MID",
-        "SUP",
-        "JGL",
-        "ADC"
+        "MID"
       ],
-      "flex": true,
+      "flex": false,
       "theta": 0.05054,
       "gamesPlayed": 7,
       "winRate": 0.7143
+    },
+    {
+      "id": "yuumi",
+      "name": "Yuumi",
+      "ddKey": "Yuumi",
+      "roles": [
+        "SUP"
+      ],
+      "flex": false,
+      "theta": -0.04296,
+      "gamesPlayed": 6,
+      "winRate": 0.3333
     },
     {
       "id": "kog_maw",
       "name": "Kog'Maw",
       "ddKey": "KogMaw",
       "roles": [
-        "ADC",
+        "ADC"
+      ],
+      "flex": false,
+      "theta": -0.04261,
+      "gamesPlayed": 6,
+      "winRate": 0.3333
+    },
+    {
+      "id": "kindred",
+      "name": "Kindred",
+      "ddKey": "Kindred",
+      "roles": [
+        "JGL"
+      ],
+      "flex": false,
+      "theta": -0.01324,
+      "gamesPlayed": 6,
+      "winRate": 0.3333
+    },
+    {
+      "id": "diana",
+      "name": "Diana",
+      "ddKey": "Diana",
+      "roles": [
+        "JGL",
+        "TOP",
+        "MID"
+      ],
+      "flex": true,
+      "theta": -0.07426,
+      "gamesPlayed": 6,
+      "winRate": 0.0
+    },
+    {
+      "id": "taric",
+      "name": "Taric",
+      "ddKey": "Taric",
+      "roles": [
+        "SUP"
+      ],
+      "flex": false,
+      "theta": 0.01824,
+      "gamesPlayed": 6,
+      "winRate": 0.5
+    },
+    {
+      "id": "morgana",
+      "name": "Morgana",
+      "ddKey": "Morgana",
+      "roles": [
+        "MID",
+        "SUP"
+      ],
+      "flex": true,
+      "theta": 0.02738,
+      "gamesPlayed": 6,
+      "winRate": 0.5
+    },
+    {
+      "id": "amumu",
+      "name": "Amumu",
+      "ddKey": "Amumu",
+      "roles": [
+        "JGL",
+        "SUP"
+      ],
+      "flex": true,
+      "theta": -0.01052,
+      "gamesPlayed": 5,
+      "winRate": 0.4
+    },
+    {
+      "id": "soraka",
+      "name": "Soraka",
+      "ddKey": "Soraka",
+      "roles": [
+        "SUP"
+      ],
+      "flex": false,
+      "theta": 0.05448,
+      "gamesPlayed": 5,
+      "winRate": 0.8
+    },
+    {
+      "id": "fiora",
+      "name": "Fiora",
+      "ddKey": "Fiora",
+      "roles": [
+        "TOP"
+      ],
+      "flex": false,
+      "theta": 0.00518,
+      "gamesPlayed": 5,
+      "winRate": 0.6
+    },
+    {
+      "id": "vex",
+      "name": "Vex",
+      "ddKey": "Vex",
+      "roles": [
+        "MID",
+        "TOP"
+      ],
+      "flex": true,
+      "theta": -0.01361,
+      "gamesPlayed": 5,
+      "winRate": 0.4
+    },
+    {
+      "id": "lux",
+      "name": "Lux",
+      "ddKey": "Lux",
+      "roles": [
+        "SUP"
+      ],
+      "flex": false,
+      "theta": 0.01627,
+      "gamesPlayed": 4,
+      "winRate": 0.75
+    },
+    {
+      "id": "warwick",
+      "name": "Warwick",
+      "ddKey": "Warwick",
+      "roles": [
+        "TOP"
+      ],
+      "flex": false,
+      "theta": 0.02355,
+      "gamesPlayed": 4,
+      "winRate": 0.75
+    },
+    {
+      "id": "fiddlesticks",
+      "name": "Fiddlesticks",
+      "ddKey": "Fiddlesticks",
+      "roles": [
+        "SUP",
+        "JGL"
+      ],
+      "flex": true,
+      "theta": 0.02728,
+      "gamesPlayed": 4,
+      "winRate": 0.75
+    },
+    {
+      "id": "zilean",
+      "name": "Zilean",
+      "ddKey": "Zilean",
+      "roles": [
+        "MID",
+        "SUP"
+      ],
+      "flex": true,
+      "theta": -0.03033,
+      "gamesPlayed": 3,
+      "winRate": 0.3333
+    },
+    {
+      "id": "udyr",
+      "name": "Udyr",
+      "ddKey": "Udyr",
+      "roles": [
+        "TOP"
+      ],
+      "flex": false,
+      "theta": -0.03198,
+      "gamesPlayed": 3,
+      "winRate": 0.3333
+    },
+    {
+      "id": "tryndamere",
+      "name": "Tryndamere",
+      "ddKey": "Tryndamere",
+      "roles": [
         "MID",
         "JGL"
       ],
       "flex": true,
-      "theta": -0.04261,
-      "gamesPlayed": 6,
+      "theta": 0.00361,
+      "gamesPlayed": 3,
+      "winRate": 0.6667
+    },
+    {
+      "id": "zac",
+      "name": "Zac",
+      "ddKey": "Zac",
+      "roles": [
+        "JGL"
+      ],
+      "flex": false,
+      "theta": 0.02084,
+      "gamesPlayed": 3,
+      "winRate": 0.6667
+    },
+    {
+      "id": "mordekaiser",
+      "name": "Mordekaiser",
+      "ddKey": "Mordekaiser",
+      "roles": [
+        "TOP"
+      ],
+      "flex": false,
+      "theta": -0.03045,
+      "gamesPlayed": 3,
       "winRate": 0.3333
+    },
+    {
+      "id": "riven",
+      "name": "Riven",
+      "ddKey": "Riven",
+      "roles": [
+        "TOP"
+      ],
+      "flex": false,
+      "theta": 0.01715,
+      "gamesPlayed": 3,
+      "winRate": 0.6667
+    },
+    {
+      "id": "janna",
+      "name": "Janna",
+      "ddKey": "Janna",
+      "roles": [
+        "SUP"
+      ],
+      "flex": false,
+      "theta": 0.02015,
+      "gamesPlayed": 3,
+      "winRate": 0.6667
+    },
+    {
+      "id": "veigar",
+      "name": "Veigar",
+      "ddKey": "Veigar",
+      "roles": [
+        "MID"
+      ],
+      "flex": false,
+      "theta": 0.01025,
+      "gamesPlayed": 3,
+      "winRate": 0.6667
+    },
+    {
+      "id": "nasus",
+      "name": "Nasus",
+      "ddKey": "Nasus",
+      "roles": [
+        "JGL",
+        "TOP"
+      ],
+      "flex": true,
+      "theta": 0.0587,
+      "gamesPlayed": 3,
+      "winRate": 1.0
+    },
+    {
+      "id": "nilah",
+      "name": "Nilah",
+      "ddKey": "Nilah",
+      "roles": [
+        "ADC"
+      ],
+      "flex": false,
+      "theta": -0.00068,
+      "gamesPlayed": 2,
+      "winRate": 0.5
+    },
+    {
+      "id": "karthus",
+      "name": "Karthus",
+      "ddKey": "Karthus",
+      "roles": [
+        "JGL"
+      ],
+      "flex": false,
+      "theta": 0.02947,
+      "gamesPlayed": 2,
+      "winRate": 1.0
+    },
+    {
+      "id": "twitch",
+      "name": "Twitch",
+      "ddKey": "Twitch",
+      "roles": [
+        "ADC"
+      ],
+      "flex": false,
+      "theta": 0.00186,
+      "gamesPlayed": 2,
+      "winRate": 0.5
+    },
+    {
+      "id": "malzahar",
+      "name": "Malzahar",
+      "ddKey": "Malzahar",
+      "roles": [
+        "MID"
+      ],
+      "flex": false,
+      "theta": -0.02768,
+      "gamesPlayed": 2,
+      "winRate": 0.0
+    },
+    {
+      "id": "ekko",
+      "name": "Ekko",
+      "ddKey": "Ekko",
+      "roles": [
+        "MID"
+      ],
+      "flex": false,
+      "theta": -0.0249,
+      "gamesPlayed": 2,
+      "winRate": 0.0
+    },
+    {
+      "id": "sona",
+      "name": "Sona",
+      "ddKey": "Sona",
+      "roles": [
+        "SUP"
+      ],
+      "flex": false,
+      "theta": -0.04035,
+      "gamesPlayed": 2,
+      "winRate": 0.0
+    },
+    {
+      "id": "quinn",
+      "name": "Quinn",
+      "ddKey": "Quinn",
+      "roles": [
+        "TOP"
+      ],
+      "flex": false,
+      "theta": 0.03656,
+      "gamesPlayed": 2,
+      "winRate": 1.0
+    },
+    {
+      "id": "talon",
+      "name": "Talon",
+      "ddKey": "Talon",
+      "roles": [
+        "JGL"
+      ],
+      "flex": false,
+      "theta": 0.00896,
+      "gamesPlayed": 1,
+      "winRate": 1.0
+    },
+    {
+      "id": "kassadin",
+      "name": "Kassadin",
+      "ddKey": "Kassadin",
+      "roles": [
+        "MID"
+      ],
+      "flex": false,
+      "theta": 0.01868,
+      "gamesPlayed": 1,
+      "winRate": 1.0
+    },
+    {
+      "id": "hecarim",
+      "name": "Hecarim",
+      "ddKey": "Hecarim",
+      "roles": [
+        "JGL"
+      ],
+      "flex": false,
+      "theta": 0.02067,
+      "gamesPlayed": 1,
+      "winRate": 1.0
+    },
+    {
+      "id": "singed",
+      "name": "Singed",
+      "ddKey": "Singed",
+      "roles": [
+        "TOP"
+      ],
+      "flex": false,
+      "theta": 0.01947,
+      "gamesPlayed": 1,
+      "winRate": 1.0
+    },
+    {
+      "id": "rammus",
+      "name": "Rammus",
+      "ddKey": "Rammus",
+      "roles": [
+        "SUP"
+      ],
+      "flex": false,
+      "theta": -0.0168,
+      "gamesPlayed": 1,
+      "winRate": 0.0
     }
   ],
+  "allTeamRatings": {
+    "grid_106": -0.49527,
+    "grid_20484": 0.03695,
+    "grid_3389": 0.08175,
+    "grid_340": 0.65309,
+    "grid_3483": -0.85281,
+    "grid_353": -0.55349,
+    "grid_4035": -0.32292,
+    "grid_406": 0.55332,
+    "grid_407": 0.05402,
+    "grid_46113": -0.06117,
+    "grid_46230": -0.28861,
+    "grid_47351": 0.56582,
+    "grid_47363": 0.25813,
+    "grid_47370": 0.09045,
+    "grid_47376": 0.26837,
+    "grid_47380": 0.65286,
+    "grid_47389": 0.14919,
+    "grid_47435": -0.38987,
+    "grid_47494": 0.58392,
+    "grid_47497": 0.33654,
+    "grid_47499": -0.57678,
+    "grid_47558": 0.99507,
+    "grid_47619": 0.36247,
+    "grid_47757": -0.21405,
+    "grid_47960": 0.02012,
+    "grid_47961": -0.44153,
+    "grid_48007": -0.23628,
+    "grid_48070": -0.6577,
+    "grid_48173": 0.18771,
+    "grid_48179": 0.13794,
+    "grid_52416": -0.27329,
+    "grid_52573": 0.05887,
+    "grid_52661": -0.31139,
+    "grid_52747": -0.27916,
+    "grid_52817": -0.42786,
+    "grid_53073": -0.26902,
+    "grid_53165": 0.65629,
+    "grid_53168": 0.02465,
+    "grid_54198": 0.32011,
+    "grid_54284": -0.12221,
+    "grid_54398": -0.0195,
+    "grid_55749": -0.04929,
+    "grid_56389": -0.0668,
+    "grid_57774": -0.13866
+  },
   "synergies": [],
   "counters": [],
   "teams": [
@@ -1807,64 +2219,64 @@ export const GRID_EMPIRICAL_MODEL = {
       "blueSideBias": 0.16213,
       "signaturePools": {
         "TOP": {
-          "alistar": 0.266,
-          "nautilus": 0.221,
-          "annie": 0.221,
-          "neeko": 0.242,
-          "rakan": 0.195,
-          "bard": 0.145,
-          "karma": 0.245,
-          "renata_glasc": 0.22,
-          "taliyah": 0.22,
-          "cassiopeia": 0.195
+          "renekton": 0.265,
+          "gnar": 0.28,
+          "ambessa": 0.267,
+          "rumble": 0.25,
+          "k_sante": 0.244,
+          "gwen": 0.219,
+          "sion": 0.219,
+          "aurora": 0.22,
+          "jayce": 0.141,
+          "camille": 0.203
         },
         "JGL": {
-          "ezreal": 0.267,
-          "nami": 0.242,
-          "corki": 0.196,
-          "senna": 0.219,
-          "nautilus": 0.174,
-          "seraphine": 0.242,
-          "sejuani": 0.195,
-          "vi": 0.22,
-          "lucian": 0.12,
-          "varus": 0.197
+          "vi": 0.264,
+          "wukong": 0.263,
+          "sejuani": 0.25,
+          "skarner": 0.237,
+          "jarvan_iv": 0.246,
+          "xin_zhao": 0.23,
+          "nocturne": 0.212,
+          "poppy": 0.263,
+          "maokai": 0.195,
+          "trundle": 0.195
         },
         "MID": {
-          "skarner": 0.237,
-          "corki": 0.28,
-          "vi": 0.244,
-          "yunara": 0.179,
-          "wukong": 0.219,
-          "trundle": 0.195,
-          "poppy": 0.22,
-          "jarvan_iv": 0.17,
-          "xin_zhao": 0.141,
-          "maokai": 0.169
+          "taliyah": 0.28,
+          "orianna": 0.28,
+          "azir": 0.267,
+          "yone": 0.248,
+          "aurora": 0.225,
+          "ryze": 0.148,
+          "sylas": 0.28,
+          "annie": 0.221,
+          "cassiopeia": 0.219,
+          "hwei": 0.141
         },
         "ADC": {
-          "ambessa": 0.272,
-          "rumble": 0.261,
-          "gnar": 0.248,
-          "renekton": 0.266,
-          "k_sante": 0.17,
-          "jarvan_iv": 0.195,
-          "nocturne": 0.145,
-          "sejuani": 0.195,
-          "ezreal": 0.169,
-          "wukong": 0.169
+          "ezreal": 0.259,
+          "corki": 0.28,
+          "varus": 0.28,
+          "yunara": 0.214,
+          "jhin": 0.248,
+          "senna": 0.248,
+          "ziggs": 0.221,
+          "ashe": 0.242,
+          "lucian": 0.151,
+          "kalista": 0.195
         },
         "SUP": {
-          "orianna": 0.272,
-          "aurora": 0.248,
-          "sylas": 0.263,
-          "renekton": 0.221,
-          "yone": 0.196,
-          "taliyah": 0.196,
-          "ryze": 0.128,
-          "k_sante": 0.196,
-          "gnar": 0.265,
-          "azir": 0.22
+          "alistar": 0.28,
+          "nautilus": 0.237,
+          "bard": 0.252,
+          "rakan": 0.28,
+          "neeko": 0.28,
+          "karma": 0.244,
+          "seraphine": 0.263,
+          "leona": 0.179,
+          "lulu": 0.158,
+          "nami": 0.242
         }
       }
     },
@@ -1877,64 +2289,64 @@ export const GRID_EMPIRICAL_MODEL = {
       "blueSideBias": 0.16213,
       "signaturePools": {
         "TOP": {
-          "sion": 0.205,
-          "rumble": 0.222,
-          "k_sante": 0.263,
-          "alistar": 0.221,
+          "sion": 0.21,
+          "rumble": 0.23,
+          "k_sante": 0.28,
+          "renekton": 0.242,
+          "ambessa": 0.265,
           "jayce": 0.219,
-          "neeko": 0.224,
-          "bard": 0.197,
-          "rakan": 0.197,
-          "ambessa": 0.203,
-          "braum": 0.171
+          "aatrox": 0.171,
+          "gragas": 0.203,
+          "gnar": 0.14,
+          "urgot": 0.143
         },
         "JGL": {
-          "xin_zhao": 0.28,
+          "xin_zhao": 0.264,
           "sejuani": 0.28,
-          "ezreal": 0.244,
-          "jhin": 0.151,
-          "vi": 0.224,
-          "wukong": 0.224,
+          "pantheon": 0.242,
+          "wukong": 0.242,
+          "vi": 0.219,
+          "trundle": 0.196,
+          "nocturne": 0.195,
+          "ambessa": 0.169,
           "ivern": 0.14,
-          "maokai": 0.171,
-          "pantheon": 0.171,
-          "trundle": 0.171
+          "maokai": 0.171
         },
         "MID": {
-          "karma": 0.219,
-          "lucian": 0.195,
-          "lulu": 0.17,
-          "bard": 0.17,
-          "corki": 0.224,
-          "ezreal": 0.141,
-          "varus": 0.197,
-          "cassiopeia": 0.203,
-          "azir": 0.203,
-          "senna": 0.14
+          "taliyah": 0.272,
+          "viktor": 0.237,
+          "azir": 0.272,
+          "cassiopeia": 0.28,
+          "orianna": 0.266,
+          "annie": 0.266,
+          "ryze": 0.225,
+          "hwei": 0.242,
+          "yone": 0.197,
+          "sylas": 0.171
         },
         "ADC": {
-          "ambessa": 0.242,
-          "varus": 0.22,
-          "renekton": 0.22,
-          "shen": 0.169,
-          "jhin": 0.171,
-          "corki": 0.203,
-          "sion": 0.14,
-          "nocturne": 0.14,
-          "xin_zhao": 0.078,
-          "pantheon": 0.171
+          "ezreal": 0.242,
+          "jhin": 0.237,
+          "varus": 0.28,
+          "corki": 0.28,
+          "lucian": 0.244,
+          "senna": 0.22,
+          "ashe": 0.113,
+          "caitlyn": 0.169,
+          "yunara": 0.224,
+          "kai_sa": 0.171
         },
         "SUP": {
-          "taliyah": 0.277,
-          "viktor": 0.238,
-          "annie": 0.266,
-          "orianna": 0.263,
-          "ryze": 0.2,
-          "azir": 0.196,
-          "hwei": 0.219,
-          "cassiopeia": 0.195,
-          "neeko": 0.203,
-          "syndra": 0.14
+          "alistar": 0.23,
+          "neeko": 0.28,
+          "bard": 0.246,
+          "karma": 0.266,
+          "rell": 0.28,
+          "rakan": 0.242,
+          "nautilus": 0.221,
+          "nami": 0.17,
+          "lulu": 0.17,
+          "braum": 0.197
         }
       }
     },
@@ -1947,28 +2359,28 @@ export const GRID_EMPIRICAL_MODEL = {
       "blueSideBias": 0.16213,
       "signaturePools": {
         "TOP": {
-          "rumble": 0.28,
-          "xin_zhao": 0.244,
-          "jarvan_iv": 0.221,
-          "jayce": 0.219,
-          "gwen": 0.219,
-          "nocturne": 0.219,
-          "trundle": 0.22,
-          "wukong": 0.245,
-          "pantheon": 0.141,
-          "jax": 0.14
+          "rumble": 0.267,
+          "gwen": 0.276,
+          "jax": 0.225,
+          "jayce": 0.244,
+          "ambessa": 0.244,
+          "sion": 0.158,
+          "renekton": 0.245,
+          "yorick": 0.141,
+          "aurora": 0.141,
+          "gragas": 0.14
         },
         "JGL": {
-          "xin_zhao": 0.28,
-          "jhin": 0.263,
-          "sivir": 0.28,
-          "skarner": 0.196,
-          "pantheon": 0.219,
-          "xayah": 0.219,
-          "corki": 0.145,
-          "lucian": 0.195,
-          "sejuani": 0.113,
-          "varus": 0.169
+          "xin_zhao": 0.279,
+          "pantheon": 0.246,
+          "nocturne": 0.28,
+          "skarner": 0.23,
+          "wukong": 0.28,
+          "jarvan_iv": 0.221,
+          "vi": 0.17,
+          "sejuani": 0.145,
+          "trundle": 0.22,
+          "lee_sin": 0.171
         },
         "MID": {
           "viktor": 0.268,
@@ -1983,16 +2395,16 @@ export const GRID_EMPIRICAL_MODEL = {
           "yone": 0.071
         },
         "ADC": {
-          "miss_fortune": 0.221,
-          "gwen": 0.242,
-          "jhin": 0.219,
-          "xayah": 0.242,
-          "ambessa": 0.219,
-          "rumble": 0.17,
-          "kai_sa": 0.197,
-          "lucian": 0.169,
-          "jax": 0.169,
-          "ashe": 0.109
+          "jhin": 0.28,
+          "xayah": 0.28,
+          "lucian": 0.255,
+          "miss_fortune": 0.266,
+          "sivir": 0.28,
+          "varus": 0.2,
+          "kai_sa": 0.195,
+          "corki": 0.145,
+          "ashe": 0.109,
+          "ezreal": 0.109
         },
         "SUP": {
           "rakan": 0.272,
@@ -2003,8 +2415,8 @@ export const GRID_EMPIRICAL_MODEL = {
           "alistar": 0.2,
           "braum": 0.196,
           "rell": 0.22,
-          "elise": 0.171,
-          "lulu": 0.203
+          "lulu": 0.197,
+          "elise": 0.171
         }
       }
     },
@@ -2017,64 +2429,64 @@ export const GRID_EMPIRICAL_MODEL = {
       "blueSideBias": 0.16213,
       "signaturePools": {
         "TOP": {
-          "bard": 0.28,
-          "lulu": 0.266,
-          "alistar": 0.28,
-          "rakan": 0.195,
-          "neeko": 0.22,
-          "k_sante": 0.197,
-          "jax": 0.224,
-          "seraphine": 0.197,
-          "renekton": 0.14,
-          "rell": 0.109
+          "k_sante": 0.28,
+          "sion": 0.28,
+          "gnar": 0.263,
+          "renekton": 0.151,
+          "jax": 0.265,
+          "kled": 0.242,
+          "ornn": 0.17,
+          "yasuo": 0.17,
+          "galio": 0.141,
+          "poppy": 0.203
         },
         "JGL": {
-          "xin_zhao": 0.248,
-          "orianna": 0.28,
-          "maokai": 0.265,
-          "vi": 0.17,
-          "pantheon": 0.22,
-          "leblanc": 0.195,
-          "ryze": 0.195,
-          "azir": 0.195,
-          "ahri": 0.195,
-          "taliyah": 0.197
+          "xin_zhao": 0.266,
+          "pantheon": 0.28,
+          "wukong": 0.263,
+          "vi": 0.2,
+          "maokai": 0.263,
+          "jarvan_iv": 0.219,
+          "dr_mundo": 0.195,
+          "skarner": 0.195,
+          "zyra": 0.14,
+          "nocturne": 0.109
         },
         "MID": {
-          "xin_zhao": 0.267,
-          "taliyah": 0.242,
-          "pantheon": 0.219,
-          "aurora": 0.17,
-          "jarvan_iv": 0.22,
-          "skarner": 0.195,
-          "ahri": 0.197,
-          "wukong": 0.197,
-          "orianna": 0.14,
-          "hwei": 0.14
+          "orianna": 0.28,
+          "taliyah": 0.28,
+          "ahri": 0.272,
+          "aurora": 0.244,
+          "azir": 0.263,
+          "ryze": 0.2,
+          "annie": 0.242,
+          "viktor": 0.195,
+          "leblanc": 0.195,
+          "anivia": 0.169
         },
         "ADC": {
-          "k_sante": 0.28,
-          "ezreal": 0.266,
-          "varus": 0.263,
-          "kai_sa": 0.196,
-          "caitlyn": 0.195,
-          "sion": 0.22,
-          "kled": 0.197,
-          "gnar": 0.197,
-          "rumble": 0.14,
-          "yasuo": 0.171
+          "ezreal": 0.257,
+          "kai_sa": 0.267,
+          "caitlyn": 0.267,
+          "varus": 0.28,
+          "sivir": 0.28,
+          "yunara": 0.255,
+          "ashe": 0.263,
+          "corki": 0.174,
+          "xayah": 0.196,
+          "miss_fortune": 0.109
         },
         "SUP": {
-          "yunara": 0.248,
-          "leona": 0.263,
-          "sivir": 0.28,
-          "ezreal": 0.225,
-          "alistar": 0.242,
-          "rell": 0.174,
-          "caitlyn": 0.219,
-          "braum": 0.195,
-          "kai_sa": 0.22,
-          "ashe": 0.245
+          "alistar": 0.28,
+          "lulu": 0.277,
+          "rell": 0.205,
+          "leona": 0.255,
+          "rakan": 0.248,
+          "bard": 0.28,
+          "nautilus": 0.221,
+          "braum": 0.219,
+          "neeko": 0.242,
+          "karma": 0.197
         }
       }
     },
@@ -2087,64 +2499,64 @@ export const GRID_EMPIRICAL_MODEL = {
       "blueSideBias": 0.16213,
       "signaturePools": {
         "TOP": {
-          "jayce": 0.225,
-          "k_sante": 0.174,
-          "gnar": 0.219,
-          "gwen": 0.22,
-          "corki": 0.17,
-          "lucian": 0.145,
-          "aatrox": 0.169,
-          "kai_sa": 0.224,
-          "rumble": 0.14,
-          "jax": 0.203
+          "rumble": 0.237,
+          "ambessa": 0.23,
+          "jayce": 0.238,
+          "gnar": 0.23,
+          "k_sante": 0.225,
+          "aatrox": 0.225,
+          "gwen": 0.263,
+          "jax": 0.219,
+          "ornn": 0.141,
+          "aurora": 0.197
         },
         "JGL": {
-          "xin_zhao": 0.263,
-          "sejuani": 0.272,
-          "orianna": 0.219,
-          "maokai": 0.245,
-          "nidalee": 0.22,
-          "taliyah": 0.197,
-          "zyra": 0.078,
-          "wukong": 0.203,
-          "skarner": 0.14,
-          "azir": 0.171
+          "xin_zhao": 0.259,
+          "sejuani": 0.267,
+          "wukong": 0.28,
+          "maokai": 0.244,
+          "nidalee": 0.221,
+          "jarvan_iv": 0.242,
+          "poppy": 0.219,
+          "vi": 0.17,
+          "skarner": 0.141,
+          "pantheon": 0.197
         },
         "MID": {
-          "azir": 0.267,
-          "rumble": 0.225,
-          "ambessa": 0.244,
-          "aurora": 0.2,
-          "yone": 0.28,
+          "azir": 0.272,
           "taliyah": 0.28,
-          "ahri": 0.242,
-          "sylas": 0.195,
-          "galio": 0.17,
-          "viktor": 0.169
+          "yone": 0.28,
+          "ahri": 0.255,
+          "galio": 0.194,
+          "sylas": 0.244,
+          "aurora": 0.221,
+          "viktor": 0.174,
+          "orianna": 0.219,
+          "ryze": 0.169
         },
         "ADC": {
-          "xayah": 0.244,
-          "ezreal": 0.225,
-          "varus": 0.244,
-          "jhin": 0.242,
-          "rell": 0.179,
-          "alistar": 0.242,
+          "varus": 0.252,
+          "xayah": 0.261,
+          "jhin": 0.23,
+          "ezreal": 0.238,
+          "kai_sa": 0.28,
+          "kalista": 0.28,
+          "lucian": 0.179,
           "ashe": 0.196,
-          "kalista": 0.265,
-          "rakan": 0.169,
-          "braum": 0.169
+          "corki": 0.174,
+          "yunara": 0.14
         },
         "SUP": {
-          "poppy": 0.248,
-          "rakan": 0.244,
-          "rell": 0.263,
-          "jarvan_iv": 0.242,
-          "xin_zhao": 0.196,
-          "wukong": 0.219,
-          "alistar": 0.195,
-          "pantheon": 0.197,
-          "leona": 0.169,
-          "renata_glasc": 0.224
+          "rell": 0.255,
+          "rakan": 0.258,
+          "alistar": 0.272,
+          "braum": 0.205,
+          "leona": 0.225,
+          "poppy": 0.242,
+          "neeko": 0.22,
+          "renata_glasc": 0.245,
+          "nautilus": 0.141,
+          "bard": 0.109
         }
       }
     },
@@ -2169,48 +2581,48 @@ export const GRID_EMPIRICAL_MODEL = {
           "aatrox": 0.14
         },
         "JGL": {
-          "ryze": 0.238,
-          "wukong": 0.248,
-          "taliyah": 0.194,
           "xin_zhao": 0.225,
+          "trundle": 0.212,
+          "wukong": 0.267,
+          "jarvan_iv": 0.244,
           "nidalee": 0.221,
-          "annie": 0.179,
+          "pantheon": 0.174,
           "viego": 0.12,
-          "ahri": 0.145,
-          "trundle": 0.224,
-          "lillia": 0.14
+          "vi": 0.113,
+          "lillia": 0.14,
+          "zyra": 0.143
         },
         "MID": {
+          "ryze": 0.268,
+          "taliyah": 0.217,
+          "ahri": 0.216,
+          "annie": 0.212,
           "yone": 0.244,
-          "trundle": 0.167,
-          "ahri": 0.2,
-          "ryze": 0.263,
-          "azir": 0.174,
-          "jarvan_iv": 0.196,
-          "xin_zhao": 0.196,
-          "taliyah": 0.195,
-          "wukong": 0.22,
-          "sylas": 0.14
+          "azir": 0.2,
+          "viktor": 0.113,
+          "aurora": 0.171,
+          "sylas": 0.107,
+          "syndra": 0.179
         },
         "ADC": {
+          "jhin": 0.205,
           "ezreal": 0.244,
-          "jhin": 0.216,
           "varus": 0.214,
+          "xayah": 0.2,
           "ashe": 0.219,
           "ziggs": 0.174,
           "kalista": 0.219,
-          "xayah": 0.196,
+          "corki": 0.17,
           "kai_sa": 0.113,
-          "corki": 0.169,
-          "caitlyn": 0.171
+          "sivir": 0.113
         },
         "SUP": {
           "alistar": 0.246,
           "leona": 0.207,
-          "rakan": 0.255,
-          "rell": 0.167,
-          "nautilus": 0.205,
-          "neeko": 0.263,
+          "rakan": 0.246,
+          "rell": 0.172,
+          "nautilus": 0.212,
+          "neeko": 0.266,
           "poppy": 0.2,
           "braum": 0.17,
           "elise": 0.14,
@@ -2227,52 +2639,52 @@ export const GRID_EMPIRICAL_MODEL = {
       "blueSideBias": 0.16213,
       "signaturePools": {
         "TOP": {
-          "yunara": 0.23,
-          "rumble": 0.266,
-          "ambessa": 0.221,
-          "gwen": 0.245,
-          "sion": 0.195,
-          "corki": 0.145,
-          "gragas": 0.197,
-          "ezreal": 0.169,
-          "jayce": 0.171,
-          "gnar": 0.171
+          "rumble": 0.28,
+          "k_sante": 0.188,
+          "sion": 0.23,
+          "ambessa": 0.246,
+          "gnar": 0.2,
+          "gwen": 0.263,
+          "ornn": 0.219,
+          "gragas": 0.195,
+          "jax": 0.113,
+          "jayce": 0.197
         },
         "JGL": {
-          "vi": 0.272,
-          "pantheon": 0.263,
-          "skarner": 0.219,
-          "maokai": 0.196,
-          "taliyah": 0.151,
-          "azir": 0.17,
-          "wukong": 0.169,
-          "orianna": 0.141,
-          "aurora": 0.141,
-          "zyra": 0.203
+          "vi": 0.253,
+          "pantheon": 0.242,
+          "wukong": 0.252,
+          "skarner": 0.248,
+          "xin_zhao": 0.212,
+          "jarvan_iv": 0.248,
+          "maokai": 0.221,
+          "naafiri": 0.113,
+          "poppy": 0.197,
+          "nocturne": 0.141
         },
         "MID": {
-          "k_sante": 0.194,
-          "yone": 0.244,
-          "azir": 0.221,
           "taliyah": 0.242,
-          "rumble": 0.263,
-          "sion": 0.179,
-          "viktor": 0.141,
-          "aurelion_sol": 0.224,
-          "corki": 0.203,
-          "ambessa": 0.14
+          "azir": 0.25,
+          "viktor": 0.222,
+          "yone": 0.255,
+          "orianna": 0.266,
+          "aurora": 0.2,
+          "ryze": 0.219,
+          "corki": 0.197,
+          "ahri": 0.113,
+          "aurelion_sol": 0.224
         },
         "ADC": {
-          "kai_sa": 0.28,
-          "ezreal": 0.244,
-          "varus": 0.242,
-          "wukong": 0.221,
-          "jarvan_iv": 0.221,
-          "vi": 0.174,
-          "pantheon": 0.151,
+          "kai_sa": 0.275,
+          "ezreal": 0.255,
+          "yunara": 0.25,
+          "varus": 0.238,
+          "corki": 0.205,
+          "xayah": 0.263,
+          "jhin": 0.174,
           "kalista": 0.195,
-          "xayah": 0.195,
-          "xin_zhao": 0.145
+          "miss_fortune": 0.141,
+          "lucian": 0.086
         },
         "SUP": {
           "rell": 0.28,
@@ -2297,64 +2709,64 @@ export const GRID_EMPIRICAL_MODEL = {
       "blueSideBias": 0.16213,
       "signaturePools": {
         "TOP": {
-          "ambessa": 0.261,
-          "jayce": 0.186,
-          "trundle": 0.263,
-          "rumble": 0.221,
-          "jarvan_iv": 0.263,
-          "gwen": 0.219,
-          "wukong": 0.196,
-          "gnar": 0.169,
-          "xin_zhao": 0.141,
-          "vi": 0.141
+          "ambessa": 0.246,
+          "rumble": 0.258,
+          "gwen": 0.267,
+          "jayce": 0.205,
+          "aurora": 0.28,
+          "sion": 0.221,
+          "gnar": 0.221,
+          "ornn": 0.179,
+          "jax": 0.196,
+          "aatrox": 0.145
         },
         "JGL": {
-          "wukong": 0.138,
-          "pantheon": 0.2,
-          "skarner": 0.2,
-          "xin_zhao": 0.242,
-          "ahri": 0.2,
-          "naafiri": 0.174,
-          "orianna": 0.219,
-          "sejuani": 0.145,
-          "viego": 0.22,
-          "ryze": 0.195
+          "wukong": 0.197,
+          "xin_zhao": 0.252,
+          "skarner": 0.23,
+          "sejuani": 0.194,
+          "trundle": 0.266,
+          "pantheon": 0.225,
+          "naafiri": 0.205,
+          "jarvan_iv": 0.263,
+          "vi": 0.174,
+          "lillia": 0.195
         },
         "MID": {
-          "ahri": 0.237,
-          "ryze": 0.2,
-          "azir": 0.174,
-          "nautilus": 0.219,
-          "bard": 0.196,
-          "taliyah": 0.195,
-          "karma": 0.197,
-          "braum": 0.141,
-          "neeko": 0.169,
-          "viktor": 0.109
+          "ahri": 0.235,
+          "ryze": 0.244,
+          "taliyah": 0.255,
+          "azir": 0.23,
+          "annie": 0.225,
+          "orianna": 0.219,
+          "viktor": 0.12,
+          "yone": 0.169,
+          "twisted_fate": 0.141,
+          "galio": 0.14
         },
         "ADC": {
-          "miss_fortune": 0.214,
-          "ezreal": 0.248,
-          "varus": 0.248,
-          "aurora": 0.28,
-          "kai_sa": 0.158,
-          "ambessa": 0.174,
-          "rumble": 0.195,
-          "gwen": 0.195,
-          "ornn": 0.141,
-          "sion": 0.169
+          "ezreal": 0.25,
+          "miss_fortune": 0.202,
+          "varus": 0.237,
+          "kai_sa": 0.214,
+          "jhin": 0.261,
+          "corki": 0.225,
+          "lucian": 0.2,
+          "zeri": 0.242,
+          "senna": 0.196,
+          "ziggs": 0.197
         },
         "SUP": {
-          "jhin": 0.266,
-          "leona": 0.225,
-          "braum": 0.263,
-          "rakan": 0.158,
-          "alistar": 0.242,
-          "poppy": 0.219,
-          "rell": 0.174,
-          "corki": 0.22,
-          "ezreal": 0.169,
-          "neeko": 0.113
+          "braum": 0.258,
+          "leona": 0.252,
+          "alistar": 0.246,
+          "rell": 0.238,
+          "nautilus": 0.238,
+          "rakan": 0.212,
+          "neeko": 0.212,
+          "poppy": 0.244,
+          "bard": 0.2,
+          "renata_glasc": 0.145
         }
       }
     },
@@ -2367,16 +2779,16 @@ export const GRID_EMPIRICAL_MODEL = {
       "blueSideBias": 0.16213,
       "signaturePools": {
         "TOP": {
-          "ambessa": 0.277,
-          "nami": 0.246,
           "rumble": 0.28,
-          "gnar": 0.238,
-          "jayce": 0.28,
-          "seraphine": 0.28,
-          "lulu": 0.28,
-          "bard": 0.219,
-          "alistar": 0.196,
-          "rakan": 0.242
+          "gnar": 0.272,
+          "ambessa": 0.272,
+          "jayce": 0.263,
+          "sion": 0.258,
+          "renekton": 0.266,
+          "k_sante": 0.205,
+          "aurora": 0.145,
+          "jax": 0.171,
+          "aatrox": 0.109
         },
         "JGL": {
           "vi": 0.275,
@@ -2391,40 +2803,40 @@ export const GRID_EMPIRICAL_MODEL = {
           "ivern": 0.171
         },
         "MID": {
-          "rumble": 0.28,
+          "azir": 0.266,
           "viktor": 0.28,
-          "azir": 0.246,
           "taliyah": 0.263,
-          "yone": 0.263,
-          "sion": 0.242,
-          "gnar": 0.28,
-          "corki": 0.219,
-          "aurora": 0.174,
-          "ryze": 0.195
+          "ryze": 0.244,
+          "annie": 0.225,
+          "galio": 0.2,
+          "aurora": 0.221,
+          "ahri": 0.242,
+          "orianna": 0.221,
+          "corki": 0.219
         },
         "ADC": {
-          "ezreal": 0.272,
-          "varus": 0.258,
+          "ezreal": 0.268,
+          "corki": 0.242,
+          "varus": 0.25,
           "ashe": 0.272,
-          "corki": 0.23,
-          "jhin": 0.23,
+          "jhin": 0.223,
+          "yunara": 0.272,
           "miss_fortune": 0.248,
-          "yunara": 0.28,
-          "kalista": 0.28,
           "xayah": 0.263,
-          "sivir": 0.221
+          "sivir": 0.244,
+          "kalista": 0.28
         },
         "SUP": {
-          "azir": 0.28,
-          "leona": 0.261,
-          "alistar": 0.28,
-          "rakan": 0.263,
-          "rell": 0.196,
-          "braum": 0.219,
-          "ryze": 0.196,
-          "annie": 0.219,
-          "galio": 0.17,
-          "taliyah": 0.17
+          "alistar": 0.279,
+          "rakan": 0.28,
+          "leona": 0.267,
+          "nami": 0.237,
+          "lulu": 0.28,
+          "seraphine": 0.272,
+          "nautilus": 0.248,
+          "braum": 0.244,
+          "rell": 0.2,
+          "neeko": 0.2
         }
       }
     },
@@ -2437,16 +2849,16 @@ export const GRID_EMPIRICAL_MODEL = {
       "blueSideBias": 0.16213,
       "signaturePools": {
         "TOP": {
-          "ambessa": 0.277,
-          "yunara": 0.248,
-          "k_sante": 0.2,
-          "ezreal": 0.2,
-          "rumble": 0.242,
-          "corki": 0.174,
-          "aurora": 0.145,
-          "kai_sa": 0.195,
-          "caitlyn": 0.17,
-          "gwen": 0.141
+          "rumble": 0.28,
+          "ambessa": 0.28,
+          "k_sante": 0.223,
+          "sion": 0.23,
+          "gwen": 0.174,
+          "ornn": 0.174,
+          "aurora": 0.151,
+          "varus": 0.22,
+          "renekton": 0.22,
+          "jayce": 0.107
         },
         "JGL": {
           "vi": 0.28,
@@ -2461,28 +2873,28 @@ export const GRID_EMPIRICAL_MODEL = {
           "poppy": 0.224
         },
         "MID": {
-          "rumble": 0.267,
-          "azir": 0.238,
-          "yone": 0.272,
+          "azir": 0.221,
           "taliyah": 0.28,
-          "ahri": 0.2,
-          "k_sante": 0.174,
-          "sion": 0.17,
-          "renekton": 0.22,
-          "ambessa": 0.197,
+          "yone": 0.267,
+          "ryze": 0.23,
+          "ahri": 0.212,
+          "viktor": 0.195,
+          "akali": 0.17,
+          "galio": 0.169,
+          "anivia": 0.197,
           "aurora": 0.109
         },
         "ADC": {
-          "azir": 0.208,
-          "ezreal": 0.238,
-          "kai_sa": 0.244,
-          "ryze": 0.2,
-          "taliyah": 0.242,
-          "corki": 0.22,
-          "varus": 0.169,
-          "xayah": 0.169,
-          "yone": 0.169,
-          "akali": 0.169
+          "ezreal": 0.235,
+          "kai_sa": 0.263,
+          "corki": 0.252,
+          "yunara": 0.248,
+          "sivir": 0.225,
+          "xayah": 0.196,
+          "caitlyn": 0.196,
+          "aphelios": 0.219,
+          "varus": 0.17,
+          "kalista": 0.195
         },
         "SUP": {
           "rell": 0.246,

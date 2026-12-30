@@ -97,7 +97,7 @@ class FearlessWarRoom {
 
   pushHistory() {
     this.historyStack.push(structuredClone(this.state));
-    if (this.historyStack.length > 100) this.historyStack.shift();
+    if (this.historyStack.length > 250) this.historyStack.shift();
   }
 
   undoLastStep() {
@@ -110,6 +110,7 @@ class FearlessWarRoom {
 
   applyChampion(champId) {
     if (this.state.seriesWinner) return false;
+    if (!CHAMPION_BY_ID[champId]) return false;
     const sequence = buildDraftSequence(this.state.firstPickSide);
     const step = sequence[this.state.currentStepIndex];
     if (!step) return false;
@@ -436,7 +437,8 @@ class FearlessWarRoom {
     byId("red-picks").innerHTML = renderPicks(this.state.redPicks);
 
     const renderHall = (hall) => {
-      const cls = hall.status === "CRITICAL" ? "critical" : hall.status === "PINCHED" ? "pinched" : "resilient";
+      const cls =
+        hall.status === "VIOLATED" ? "critical" : hall.status === "TIGHT" || hall.status === "PINCHED" ? "pinched" : "resilient";
       return `<div class="hall-box ${cls}"><strong>Hall 31-Subset Bottleneck (${hall.status}):</strong> ${escapeHtml(hall.summary)}</div>`;
     };
     const bh = byId("blue-hall");
@@ -478,7 +480,7 @@ class FearlessWarRoom {
                 <div class="rec-sub">${escapeHtml(r.rationale)}</div>
               </div>
             </div>
-            <div class="rec-score">${r.compositeScore >= 0 ? "+" : ""}${r.compositeScore} EV</div>
+            <div class="rec-score">${r.actionType === "BAN" ? `Denial ${r.compositeScore}` : `${r.compositeScore >= 0 ? "+" : ""}${r.compositeScore} EV`}</div>
           </div>`;
         })
         .join("");
@@ -497,7 +499,10 @@ class FearlessWarRoom {
         const top2 = recRes.recommendations[1];
         const gap = (top1.compositeScore - top2.compositeScore).toFixed(2);
         cfEl.hidden = false;
-        cfEl.innerHTML = `<strong>Counterfactual Branch (#1 vs #2):</strong> Choosing <strong>${escapeHtml(top1.name)}</strong> over <strong>${escapeHtml(top2.name)}</strong> yields <strong>+${gap} pts</strong> higher Bo5 intertemporal EV (${top1.actionType === "PICK" ? `Game ΔWP ${top1.gameDeltaWP}% vs ${top2.gameDeltaWP}%` : `Pinch-Ban denial score ${top1.compositeScore} vs ${top2.compositeScore}`}).`;
+        cfEl.innerHTML =
+          top1.actionType === "PICK"
+            ? `<strong>Counterfactual Branch (#1 vs #2):</strong> Picking <strong>${escapeHtml(top1.name)}</strong> over <strong>${escapeHtml(top2.name)}</strong> yields <strong>+${gap} pts</strong> higher Bo5 intertemporal EV (Game ΔWP ${top1.gameDeltaWP}% vs ${top2.gameDeltaWP}%).`
+            : `<strong>Ban Priority Comparison (#1 vs #2):</strong> Banning <strong>${escapeHtml(top1.name)}</strong> over <strong>${escapeHtml(top2.name)}</strong> scores <strong>+${gap} pts</strong> higher opponent-denial index (${top1.compositeScore} vs ${top2.compositeScore}; current Bo5 EV stays ${top1.seriesWinProbAfter}% until next pick).`;
       }
     }
 

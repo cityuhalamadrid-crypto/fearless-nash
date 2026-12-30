@@ -5,6 +5,7 @@
 // Riot 2026 First Selection support, and Sequence-Aware 2-Ply Series-Value Search.
 
 import {
+  ALL_TEAM_RATINGS,
   buildDraftSequence,
   CHAMPIONS,
   CHAMPION_BY_ID,
@@ -37,6 +38,7 @@ export function getTeamMastery(teamId, champId) {
  */
 export function canAssignRoles(picks) {
   if (picks.length > 5) return false;
+  if (new Set(picks).size !== picks.length) return false;
   const roleOwner = new Map();
 
   function dfs(champId, visited) {
@@ -126,7 +128,8 @@ export function computeHallBottleneck(teamId, unavailableSet) {
   }
 
   let status = "RESILIENT";
-  if (minSigMargin <= 0) status = "CRITICAL";
+  if (minSigMargin < 0) status = "VIOLATED";
+  else if (minSigMargin === 0) status = "TIGHT";
   else if (minSigMargin <= 2) status = "PINCHED";
 
   return {
@@ -138,9 +141,11 @@ export function computeHallBottleneck(teamId, unavailableSet) {
     tightestViableSubset: tightestAllSubset,
     status,
     summary:
-      minSigMargin <= 0
+      minSigMargin < 0
         ? `Hall Violated (δ=${minSigMargin}) on {${tightestSigSubset.join(",")}}: only ${tightestSigUnionSize} signature picks for ${tightestSigSubset.length} role(s)`
-        : `Tightest S*={${tightestSigSubset.join(",")}} · δ(S*)=+${minSigMargin} (${tightestSigUnionSize} sig picks for ${tightestSigSubset.length} role${tightestSigSubset.length > 1 ? "s" : ""})`,
+        : minSigMargin === 0
+          ? `Zero-slack Hall boundary (δ=0) on {${tightestSigSubset.join(",")}}: exactly ${tightestSigUnionSize} signature picks for ${tightestSigSubset.length} role(s)`
+          : `Tightest S*={${tightestSigSubset.join(",")}} · δ(S*)=+${minSigMargin} (${tightestSigUnionSize} sig picks for ${tightestSigSubset.length} role${tightestSigSubset.length > 1 ? "s" : ""})`,
   };
 }
 
@@ -199,10 +204,10 @@ export function computeRolePoolHealth(teamId, permanentUnavailableSet) {
  */
 export function evaluateDraftState(state) {
   const { blueTeamId, redTeamId, bluePicks, redPicks } = state;
-  const blueTeam = TEAM_BY_ID[blueTeamId];
-  const redTeam = TEAM_BY_ID[redTeamId];
+  const blueRating = ALL_TEAM_RATINGS[blueTeamId] ?? TEAM_BY_ID[blueTeamId]?.teamRating ?? 0;
+  const redRating = ALL_TEAM_RATINGS[redTeamId] ?? TEAM_BY_ID[redTeamId]?.teamRating ?? 0;
 
-  const teamRatingDiff = (blueTeam?.teamRating ?? 0) - (redTeam?.teamRating ?? 0);
+  const teamRatingDiff = blueRating - redRating;
   let baseBlue = 0;
   let baseRed = 0;
 
@@ -251,7 +256,8 @@ export function solveBo5SeriesWinProb(
   const avgHealthR = ROLES.reduce((s, r) => s + futurePoolR[r].healthScore, 0) / 5;
   const teamDiff =
     blueTeamId && redTeamId
-      ? (TEAM_BY_ID[blueTeamId]?.teamRating ?? 0) - (TEAM_BY_ID[redTeamId]?.teamRating ?? 0)
+      ? (ALL_TEAM_RATINGS[blueTeamId] ?? TEAM_BY_ID[blueTeamId]?.teamRating ?? 0) -
+        (ALL_TEAM_RATINGS[redTeamId] ?? TEAM_BY_ID[redTeamId]?.teamRating ?? 0)
       : 0;
   const hallEdge =
     hallB && hallR
@@ -433,6 +439,7 @@ export function recommendDraftActions(state, topK = 6) {
       flex: champ.flex,
       gamesPlayed: champ.gamesPlayed,
       actionType: "BAN",
+      scoreLabel: "Denial",
       gameDeltaWP: Number(((oppIfOpen.gameWP - (1 - baseVal.gameWP)) * 100).toFixed(2)),
       seriesWinProbAfter: Number((baseVal.seriesEV * 100).toFixed(2)),
       compositeScore: Number(denialScore.toFixed(2)),

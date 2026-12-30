@@ -14,6 +14,8 @@ export const GRID_META = {
   heldOutCalibration: GRID_EMPIRICAL_MODEL.heldOutCalibration,
 };
 export const HISTORICAL_CLOUD9_BO5 = GRID_EMPIRICAL_MODEL.historicalCloud9Bo5;
+export const ALL_TEAM_RATINGS = GRID_EMPIRICAL_MODEL.allTeamRatings || {};
+export const HOLDOUT_PARITY_FIXTURE = GRID_EMPIRICAL_MODEL.holdoutParityFixture || [];
 
 /**
  * Generate the official 20-step Pro Tournament Draft sequence supporting
