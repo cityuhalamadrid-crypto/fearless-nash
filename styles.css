@@ -187,6 +187,21 @@ button { cursor: pointer; font-weight: 600; border-radius: 8px; font-size: 0.82r
 .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
 
 .picker-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.picker-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.champ-search {
+  background: #070d19; color: var(--fg); border: 1px solid var(--border);
+  border-radius: 7px; padding: 5px 9px; font-size: 0.78rem; width: 155px;
+}
+.champ-search:focus { outline: none; border-color: var(--c9-blue); }
+.traj-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 14px; align-items: center; }
+.traj-svg-wrap { background: #070d19; border: 1px solid var(--border); border-radius: 10px; padding: 8px; }
+.traj-svg-wrap svg { width: 100%; height: auto; display: block; }
+.postmortem-box {
+  background: #0b162a; border: 1px solid #f59e0b55; border-radius: 10px;
+  padding: 12px 14px; font-size: 0.8rem; color: #e2e8f0; line-height: 1.5;
+}
+.postmortem-box strong { color: #fbbf24; }
+@media (max-width: 900px) { .traj-grid { grid-template-columns: 1fr; } }
 .role-tabs { display: flex; gap: 4px; }
 .role-tabs button { padding: 4px 9px; font-size: 0.74rem; background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); }
 .role-tabs button.active { background: #0284c7; color: #fff; border-color: #38bdf8; }

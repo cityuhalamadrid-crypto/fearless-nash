@@ -74,6 +74,21 @@
       </div>
     </section>
 
+    <!-- Live Draft WP Trajectory & Coach Post-Mortem SVG -->
+    <section class="panel trajectory-panel" aria-label="Win Probability Trajectory and Coach Post-Mortem">
+      <div class="panel-head">
+        <div>
+          <h2 id="traj-title">Live Draft Win-Probability Trajectory (Blue vs. Red)</h2>
+          <p id="traj-sub" class="kpi-sub">Tracks exact converged L-BFGS-B Win Probability across every pick (or all 5 games of Cloud9 Kia vs. FlyQuest Series #2796218).</p>
+        </div>
+        <span id="traj-badge" class="tag tag-gold">LIVE SVG TELEMETRY</span>
+      </div>
+      <div class="traj-grid">
+        <div id="wp-trajectory-svg" class="traj-svg-wrap"></div>
+        <div id="coach-postmortem" class="postmortem-box">Complete a draft or click <strong>Replay C9 Bo5</strong> to generate an exact 1-for-1 Coach Counterfactual Post-Mortem.</div>
+      </div>
+    </section>
+
     <!-- Main 3-Column Draft Room -->
     <section class="draft-grid">
       <!-- Blue Side -->
@@ -113,13 +128,16 @@
 
         <div class="picker-head">
           <h3>Manual Draft Board (154 GRID Champions)</h3>
-          <div class="role-tabs" id="role-filter">
-            <button type="button" data-role="ALL" class="active">ALL</button>
-            <button type="button" data-role="TOP">TOP</button>
-            <button type="button" data-role="JGL">JGL</button>
-            <button type="button" data-role="MID">MID</button>
-            <button type="button" data-role="ADC">ADC</button>
-            <button type="button" data-role="SUP">SUP</button>
+          <div class="picker-tools">
+            <input id="champ-search" class="champ-search" type="search" placeholder="Search champion..." aria-label="Search champion by name" />
+            <div class="role-tabs" id="role-filter">
+              <button type="button" data-role="ALL" class="active">ALL</button>
+              <button type="button" data-role="TOP">TOP</button>
+              <button type="button" data-role="JGL">JGL</button>
+              <button type="button" data-role="MID">MID</button>
+              <button type="button" data-role="ADC">ADC</button>
+              <button type="button" data-role="SUP">SUP</button>
+            </div>
           </div>
         </div>
         <div id="champ-grid" class="champ-grid"></div>

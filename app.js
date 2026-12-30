@@ -16,6 +16,7 @@ import {
 } from "./js/lol-meta-data.js";
 import {
   canAssignRoles,
+  computeDraftCounterfactual,
   computeHallBottleneck,
   computeRolePoolHealth,
   evaluateDraftState,
@@ -40,6 +41,7 @@ function champImg(champ, cls = "champ-ico") {
 class FearlessWarRoom {
   constructor() {
     this.roleFilter = "ALL";
+    this.searchQuery = "";
     this.historyStack = [];
     this.replayCursor = -1;
     this.replayNote = "";
@@ -325,6 +327,11 @@ class FearlessWarRoom {
       this.render();
     });
 
+    document.getElementById("champ-search")?.addEventListener("input", (e) => {
+      this.searchQuery = String(e.target.value || "").trim().toLowerCase();
+      this.render();
+    });
+
     // Populate live calibration banner from GRID_META
     const cal = GRID_META.heldOutCalibration;
     const opt = GRID_META.optimizerDiagnostics;
@@ -527,9 +534,11 @@ class FearlessWarRoom {
     if (finBar) finBar.hidden = !recRes.done || Boolean(this.state.seriesWinner);
 
     const grid = byId("champ-grid");
-    const visible = CHAMPIONS.filter(
-      (c) => this.roleFilter === "ALL" || c.roles.includes(this.roleFilter),
-    );
+    const visible = CHAMPIONS.filter((c) => {
+      const roleOk = this.roleFilter === "ALL" || c.roles.includes(this.roleFilter);
+      const searchOk = !this.searchQuery || c.name.toLowerCase().includes(this.searchQuery);
+      return roleOk && searchOk;
+    });
     grid.innerHTML = visible
       .map((c) => {
         const disabled = unavailable.has(c.id) || recRes.done || Boolean(this.state.seriesWinner);
@@ -551,6 +560,90 @@ class FearlessWarRoom {
         : this.state.fearlessLocked
             .map((id) => `<span class="locked-chip">${escapeHtml(CHAMPION_BY_ID[id]?.name || id)}</span>`)
             .join("");
+
+    this.renderTrajectoryAndPostMortem(evalRes, blueTeam, redTeam);
+  }
+
+  renderTrajectoryAndPostMortem(evalRes, blueTeam, redTeam) {
+    const svgWrap = document.getElementById("wp-trajectory-svg");
+    const pmBox = document.getElementById("coach-postmortem");
+    const titleEl = document.getElementById("traj-title");
+    if (!svgWrap || !pmBox) return;
+
+    const points = [];
+    if (this.replayNote && HISTORICAL_CLOUD9_BO5?.games?.length) {
+      if (titleEl) titleEl.textContent = `Real GRID Bo5 Trajectory: ${HISTORICAL_CLOUD9_BO5.teamA} vs. ${HISTORICAL_CLOUD9_BO5.teamB} (Series #${HISTORICAL_CLOUD9_BO5.seriesId})`;
+      for (const g of HISTORICAL_CLOUD9_BO5.games) {
+        const ev = evaluateDraftState({
+          blueTeamId: g.blueTeamId,
+          redTeamId: g.redTeamId,
+          bluePicks: g.bluePicks,
+          redPicks: g.redPicks,
+        });
+        points.push({
+          label: `G${g.gameNumber} (${g.winnerSide[0]})`,
+          wp: ev.blueWinProb * 100,
+          active: g.gameNumber === this.state.gameNumber,
+        });
+      }
+    } else {
+      if (titleEl) titleEl.textContent = `Live Draft Win-Probability Trajectory (${blueTeam.name} Blue WP%)`;
+      const baseEv = evaluateDraftState({ ...this.state, bluePicks: [], redPicks: [] });
+      points.push({ label: "Pre", wp: baseEv.blueWinProb * 100, active: this.state.bluePicks.length + this.state.redPicks.length === 0 });
+      const totalPicks = Math.max(this.state.bluePicks.length, this.state.redPicks.length);
+      for (let i = 1; i <= totalPicks; i += 1) {
+        const ev = evaluateDraftState({
+          ...this.state,
+          bluePicks: this.state.bluePicks.slice(0, i),
+          redPicks: this.state.redPicks.slice(0, i),
+        });
+        points.push({ label: `P${i}`, wp: ev.blueWinProb * 100, active: i === totalPicks });
+      }
+    }
+
+    const W = 540;
+    const H = 132;
+    const padX = 36;
+    const padY = 18;
+    const innerW = W - padX * 2;
+    const innerH = H - padY * 2;
+    const xAt = (idx) => (points.length <= 1 ? padX + innerW / 2 : padX + (idx / (points.length - 1)) * innerW);
+    const yAt = (wp) => padY + ((100 - Math.max(15, Math.min(85, wp))) / 70) * innerH;
+    const y50 = yAt(50);
+    const poly = points.map((p, i) => `${xAt(i).toFixed(1)},${yAt(p.wp).toFixed(1)}`).join(" ");
+
+    svgWrap.innerHTML = `
+      <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Win Probability Trajectory Chart">
+        <line x1="${padX}" y1="${y50}" x2="${W - padX}" y2="${y50}" stroke="#334155" stroke-dasharray="4 4" stroke-width="1" />
+        <text x="6" y="${y50 + 4}" fill="#64748b" font-size="10">50%</text>
+        <text x="6" y="${padY + 4}" fill="#38bdf8" font-size="10">85%</text>
+        <text x="6" y="${H - padY + 4}" fill="#fb7185" font-size="10">15%</text>
+        ${points.length > 1 ? `<polyline fill="none" stroke="#38bdf8" stroke-width="2.5" points="${poly}" />` : ""}
+        ${points
+          .map((p, i) => {
+            const cx = xAt(i).toFixed(1);
+            const cy = yAt(p.wp).toFixed(1);
+            const fill = p.wp >= 50 ? "#00aeff" : "#fb7185";
+            return `
+              <circle cx="${cx}" cy="${cy}" r="${p.active ? 5.5 : 3.8}" fill="${fill}" stroke="#070d19" stroke-width="1.5" />
+              <text x="${cx}" y="${(Number(cy) - 8).toFixed(1)}" text-anchor="middle" fill="#e2e8f0" font-size="10" font-weight="700">${p.wp.toFixed(1)}%</text>
+              <text x="${cx}" y="${H - 3}" text-anchor="middle" fill="#94a3b8" font-size="10">${escapeHtml(p.label)}</text>`;
+          })
+          .join("")}
+      </svg>`;
+
+    if (this.state.bluePicks.length === 5 && this.state.redPicks.length === 5) {
+      const underdogSide = evalRes.blueWinProb < 0.5 ? "BLUE" : "RED";
+      const underdogName = underdogSide === "BLUE" ? blueTeam.name : redTeam.name;
+      const cf = computeDraftCounterfactual(this.state, underdogSide);
+      if (cf && cf.swingPct > 0.1) {
+        pmBox.innerHTML = `<strong>Coach Counterfactual Post-Mortem (${escapeHtml(underdogName)}):</strong><br/>Underdog draft WP is <strong>${cf.baseWP}%</strong>. Best legal 1-for-1 swap: replace <strong>${escapeHtml(cf.droppedName)}</strong> with available <strong>${escapeHtml(cf.addedName)}</strong> (${cf.addedRoles.join("/")}) to boost Win Probability to <strong>${cf.altWP}% (+${cf.swingPct}% swing)</strong> while preserving exact 5-role feasibility.`;
+      } else {
+        pmBox.innerHTML = `<strong>Coach Post-Mortem:</strong> Current ${escapeHtml(underdogName)} 5-champion draft is locally optimal against all available Fearless picks.`;
+      }
+    } else {
+      pmBox.innerHTML = `<strong>Live Coach Mode:</strong> Complete all 5 picks per side (click <strong>Auto-Draft</strong>) or click <strong>Replay C9 Bo5</strong> to run an exact 1-for-1 GRID Counterfactual Post-Mortem.`;
+    }
   }
 }
 

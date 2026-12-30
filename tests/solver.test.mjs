@@ -14,6 +14,7 @@ import {
 } from "../js/lol-meta-data.js";
 import {
   canAssignRoles,
+  computeDraftCounterfactual,
   computeHallBottleneck,
   computeRolePoolHealth,
   evaluateDraftState,
@@ -119,6 +120,8 @@ test("Historical Cloud9 Kia 5-game Bo5 replay loads all 5 games with cumulative 
       assert.ok(warRoom.state.fearlessLocked.length >= i * 8);
     }
   }
+  const cf = computeDraftCounterfactual(warRoom.state, "RED");
+  assert.ok(cf && cf.swingPct > 0 && cf.addedName && cf.droppedName, "Coach counterfactual must find legal positive swap");
 });
 
 test("3-Series Bo5 Stress Test (15 full games, 300 steps) completes with 0 deadlocks and 0 duplicates", () => {

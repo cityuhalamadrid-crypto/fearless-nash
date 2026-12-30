@@ -487,3 +487,55 @@ export function recommendDraftActions(state, topK = 6) {
   scoredBans.sort((a, b) => b.compositeScore - a.compositeScore);
   return { done: false, step, recommendations: scoredBans.slice(0, topK) };
 }
+
+/**
+ * Coach Post-Mortem Counterfactual Analyzer:
+ * Given a completed 5v5 draft, finds the single highest-impact legal 1-for-1 champion swap
+ * for the specified side (respecting Fearless locks, bans, and exact 5-role bipartite matching).
+ */
+export function computeDraftCounterfactual(state, targetSide = "RED") {
+  const picks = targetSide === "BLUE" ? state.bluePicks : state.redPicks;
+  if (picks.length !== 5) return null;
+
+  const baseEval = evaluateDraftState(state);
+  const baseSideWP = targetSide === "BLUE" ? baseEval.blueWinProb : baseEval.redWinProb;
+  const unavailable = new Set([
+    ...state.fearlessLocked,
+    ...state.blueBans,
+    ...state.redBans,
+    ...state.bluePicks,
+    ...state.redPicks,
+  ]);
+  const pool = CHAMPIONS.filter((c) => !unavailable.has(c.id));
+
+  let bestSwap = null;
+  for (let idx = 0; idx < picks.length; idx += 1) {
+    const droppedId = picks[idx];
+    const remaining4 = picks.filter((_, i) => i !== idx);
+    for (const cand of pool) {
+      if (!canAssignRoles([...remaining4, cand.id])) continue;
+      const altPicks = [...remaining4, cand.id];
+      const altEval = evaluateDraftState({
+        ...state,
+        bluePicks: targetSide === "BLUE" ? altPicks : state.bluePicks,
+        redPicks: targetSide === "RED" ? altPicks : state.redPicks,
+      });
+      const altWP = targetSide === "BLUE" ? altEval.blueWinProb : altEval.redWinProb;
+      const swingPct = (altWP - baseSideWP) * 100;
+      if (!bestSwap || swingPct > bestSwap.swingPct) {
+        bestSwap = {
+          targetSide,
+          droppedId,
+          droppedName: CHAMPION_BY_ID[droppedId]?.name || droppedId,
+          addedId: cand.id,
+          addedName: cand.name,
+          addedRoles: cand.roles,
+          baseWP: Number((baseSideWP * 100).toFixed(1)),
+          altWP: Number((altWP * 100).toFixed(1)),
+          swingPct: Number(swingPct.toFixed(1)),
+        };
+      }
+    }
+  }
+  return bestSwap;
+}
