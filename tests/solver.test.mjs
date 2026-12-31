@@ -122,6 +122,19 @@ test("Historical Cloud9 Kia 5-game Bo5 replay loads all 5 games with cumulative 
   }
   const cf = computeDraftCounterfactual(warRoom.state, "RED");
   assert.ok(cf && cf.swingPct > 0 && cf.addedName && cf.droppedName, "Coach counterfactual must find legal positive swap");
+
+  // Codex Reality Check regressions: (1) Test: Ban Varus must ban Varus for Cloud9 (Red), NOT FlyQuest (Blue)
+  assert.equal(warRoom.runTestBanVarusScenario(), true);
+  assert.ok(warRoom.state.redBans.includes("varus"), "Cloud9 (Red) must be the team banning Varus");
+  assert.ok(!warRoom.state.blueBans.includes("varus"), "FlyQuest (Blue) must not self-ban Varus");
+
+  // (2) Coach Brief export for non-FlyQuest matchup must NOT leak hardcoded FlyQuest scouting stats
+  const g2 = PRO_TEAMS.find((t) => t.name.toLowerCase().includes("g2")) || PRO_TEAMS[4];
+  const hle = PRO_TEAMS.find((t) => t.name.toLowerCase().includes("hanwha")) || PRO_TEAMS[5];
+  warRoom.resetSeries(g2.id, hle.id, "BLUE");
+  const briefMd = warRoom.buildCoachBriefMarkdown();
+  assert.ok(briefMd.includes(g2.name) && briefMd.includes(hle.name));
+  assert.ok(!briefMd.includes("FlyQuest"), "Non-FlyQuest Coach Brief must not contain hardcoded FlyQuest tendencies");
 });
 
 test("3-Series Bo5 Stress Test (15 full games, 300 steps) completes with 0 deadlocks and 0 duplicates", () => {
